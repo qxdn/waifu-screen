@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Waifu Screen</title>
+    <!-- 防白闪：模块加载前先上深色底 -->
+    <style>
+      html,
+      body {
+        background: #0a0a0a;
+      }
+    </style>
+    <!-- 图片清单：file:// 下 fetch 受限，必须用 script 加载（见 docs/architecture.md） -->
+    <script src="./images.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -3,7 +3,7 @@ type: Architecture
 title: Waifu Screen 架构设计
 description: React + Vite + shadcn/ui 纯前端静态架构：目录结构、组件划分、数据契约、file:// 兼容要点
 tags: [architecture, typescript, react, vite, shadcn]
-timestamp: 2026-09-05T17:45:00+08:00
+timestamp: 2026-09-05T18:25:00+08:00
 ---
 
 # Waifu Screen 架构设计
@@ -42,7 +42,9 @@ waifu-screen/
 ## 运行方式
 
 - 构建：`bun run build` → 产物 `dist/`
-- 运行：`chrome --kiosk --app=file:///D:/Code/waifu-screen/dist/index.html`
+- 运行：`start.bat` —— 自动探测浏览器（Chrome/Edge）与副屏坐标，执行：
+  `chrome --kiosk --window-position=X,Y --app=file:///.../dist/index.html`
+  - `--kiosk` 全屏覆盖坐标所属的屏幕；坐标由 PowerShell 枚举 `System.Windows.Forms.Screen` 得出（非主屏中宽高比最大者优先，即长条副屏；单屏时回退主屏）
 - **file:// 兼容要点**：
   1. `vite.config.ts` 设 `base: './'`（产物资源用相对路径）
   2. file:// 下 `fetch` 本地文件被 Chrome CORS 拦截 → 图片清单必须用 `<script>` 加载的 `images.js`，不能用 JSON + fetch

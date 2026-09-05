@@ -3,10 +3,28 @@ type: Change Log
 title: Waifu Screen 变更日志
 description: 项目知识包的变更历史，按时间倒序
 tags: [changelog]
-timestamp: 2026-09-05T17:45:00+08:00
+timestamp: 2026-09-05T18:40:00+08:00
 ---
 
 # 变更日志
+
+## 2026-09-05（实施：步骤 4 完成）
+
+- **README.md 补写完成**：快速开始、命令表、日常使用、加图流程、目录结构
+- 实施计划步骤 4 ✅；剩余：步骤 2（用量视图）、3（图片视图与交互）、5（端到端验证）
+
+## 2026-09-05（实施：start.bat 副屏全屏方案）
+
+- **通用副屏全屏方案落地**：`chrome --kiosk --window-position=X,Y`，坐标由 bat 内嵌 PowerShell 自动探测（非主屏 + 宽高比最大优先）；实测选中 1920×720 长条副屏 (0,1600)
+- 产出 `start.bat`（一键启动）与 `check-screens.bat`（屏幕排查工具）
+- 坑记录：bat 内嵌 PowerShell 避免管道符（for /f 转义不可靠）用 foreach 替代；bat 文件须纯 ASCII（cmd 按 ANSI 解析，UTF-8 中文会乱码断行）
+- 实施计划步骤 4 的 start.bat 部分完成，README 待做
+
+## 2026-09-05（实施：步骤 1 完成）
+
+- **项目骨架搭建完成**（[实施计划](plan/implementation.md)步骤 1 ✅）：手写确定性脚手架，含 Vite `base: './'`、Tailwind v4 深色主题、shadcn Button、mock `getUsage()`、`public/images.js` 清单
+- 实际版本：react 19.2.8 / vite 8.2.2 / tailwindcss 4.3.3 / typescript 7.0.2 / bun 1.3.4
+- 验证：`bun run typecheck` 无错误；`bun run build` 成功，`dist/index.html` 资源全为相对路径，`images.js` 与 `images/` 已拷入 dist
 
 ## 2026-09-05（工具链补充）
 

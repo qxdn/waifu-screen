@@ -3,7 +3,7 @@ type: Playbook
 title: Waifu Screen 实施计划
 description: 分 5 步的接力实施计划（React + Vite + shadcn/ui 纯前端），每步含产出文件、实现要点与验收标准
 tags: [plan, playbook, handoff, typescript, react, vite]
-timestamp: 2026-09-05T17:45:00+08:00
+timestamp: 2026-09-05T18:40:00+08:00
 ---
 
 # Waifu Screen 实施计划
@@ -12,11 +12,13 @@ timestamp: 2026-09-05T17:45:00+08:00
 
 **环境前提**：Windows + Node.js v18+（本机 v24.14.0）+ **bun（本机已装 1.3.4，包管理器）** + Chrome/Edge。
 
-**进度总览**：步骤 1–5 全部 ⬜ 待做。接力时从第一个 ⬜ 步骤开始。
+**进度总览**：步骤 1 ✅、步骤 4 ✅ 已完成；步骤 2、3、5 ⬜ 待做。接力时从第一个 ⬜ 步骤开始。
 
 ---
 
-## 步骤 1：脚手架搭建 ⬜
+## 步骤 1：脚手架搭建 ✅
+
+> **已于 2026-09-05 完成**。实际执行采用手写确定性脚手架（未跑 `bun create vite` / `bunx shadcn init`，避免交互式提示与覆盖冲突），Button 组件为标准 shadcn 源码手写。实际版本：react 19.2.8 / vite 8.2.2 / tailwindcss 4.3.3 / typescript 7.0.2 / bun 1.3.4。注意 TS 7 已移除 `baseUrl`（paths 直接相对 tsconfig）；vite.config.ts 用 `import.meta.dirname` 而非 `__dirname`。
 
 **产出文件**：`package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`index.html`、`src/main.tsx`、`src/index.css`、`public/images.js`、`public/images/`（空目录）
 
@@ -71,12 +73,16 @@ timestamp: 2026-09-05T17:45:00+08:00
 
 ---
 
-## 步骤 4：start.bat + README ⬜
+## 步骤 4：start.bat + README ✅
+
+> **已于 2026-09-05 全部完成**（start.bat 提前落地，README.md 后补）。
+
+> **start.bat 已于 2026-09-05 提前完成**。全屏方案：`chrome --kiosk --window-position=X,Y`（kiosk 会全屏在坐标所属的屏幕上）；坐标用内嵌 PowerShell 自动探测（非主屏中宽高比最大者优先，即长条副屏；可用 bat 顶部 MANUAL_POS 覆盖）。另附 check-screens.bat 排查工具。已实测：正确选中 1920×720 副屏 (0,1600)。注意：bat 内嵌 PowerShell 不能用管道符 `|`（for /f 转义不可靠），改用 foreach 循环；bat 文件勿用中文/UTF-8 多字节字符（cmd 按 ANSI 解析会乱码断行）。剩余工作：README.md。
 
 **产出文件**：`start.bat`、`README.md`
 
 **实现要点**：
-- `start.bat`：探测 Chrome/Edge 常见安装路径，kiosk 打开 `dist\index.html` 的 file:// 绝对路径（路径做成 bat 顶部变量并注释）；无需起任何服务
+- `start.bat`：探测 Chrome/Edge 常见安装路径，kiosk 打开 `dist\index.html` 的 file:// 绝对路径；屏幕坐标由 PowerShell 自动探测（非主屏 + 宽高比最大优先），顶部 `MANUAL_POS` 可手动覆盖；无需起任何服务
 - `README.md`：开发（`bun run dev`）、构建（`bun run build`）、**加图流程**（拷图进 `public/images/` → 编辑 `public/images.js` → `bun run build`）、退出 kiosk（Alt+F4）、目录结构
 
 **验收标准**：
