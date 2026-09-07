@@ -18,7 +18,7 @@ timestamp: 2026-09-05T17:45:00+08:00
   chrome --kiosk --app=file:///D:/Code/waifu-screen/dist/index.html
   ```
 - **file:// 兼容关键配置**：`vite.config.ts` 必须设 `base: './'`（否则产物引用绝对路径 `/assets/...`，file:// 下 404）
-- **图片走手动清单**：`public/images.js`（Vite public 目录，构建时原样拷入 dist/），定义 `window.WAIFU_IMAGES`；加图 = 拷图进 `public/images/` + 改清单 + `bun run build`
+- **媒体走环境变量清单**：`.env` 中的 `VITE_MEDIA_FILES`（构建时注入，兼容 `file://`）；加媒体 = 拷文件进 `public/images/` + 修改 `.env` + `bun run build`
 - **Token 数据暂用 mock**：`src/lib/usage.ts` 的 `getUsage()` 接口隔离，未来加后端只改这一处
 - **包管理器：bun 1.3.4**（本机已装，用户指定；所有装包/跑脚本命令用 `bun`/`bunx`，构建仍由 Vite 完成）
 - **柱状图用纯 Tailwind div 实现**，不引入 recharts（保持轻量；如需更复杂图表可选升级 shadcn chart + recharts）

@@ -14,7 +14,7 @@ timestamp: 2026-09-05T18:25:00+08:00
 
 ```
 waifu-screen/
-├── index.html           # Vite 入口 HTML（在 public/images.js 之后加载模块）
+├── index.html           # Vite 入口 HTML
 ├── vite.config.ts       # 必须 base: './'（file:// 兼容）
 ├── package.json / tsconfig*.json / components.json（shadcn 配置）
 ├── src/
@@ -31,7 +31,7 @@ waifu-screen/
 │       ├── types.ts     # UsageData 等类型
 │       └── utils.ts     # shadcn cn() 等
 ├── public/              # Vite 原样拷贝目录
-│   ├── images.js        # window.WAIFU_IMAGES 手动清单
+│   ├── images/          # 图片、GIF、视频媒体
 │   └── images/          # 图片文件（jpg/png/webp/gif）
 ├── dist/                # 构建产物 = 部署单元（start.bat 打开这里）
 ├── start.bat            # chrome kiosk 打开 dist/index.html
@@ -47,7 +47,7 @@ waifu-screen/
   - `--kiosk` 全屏覆盖坐标所属的屏幕；坐标由 PowerShell 枚举 `System.Windows.Forms.Screen` 得出（非主屏中宽高比最大者优先，即长条副屏；单屏时回退主屏）
 - **file:// 兼容要点**：
   1. `vite.config.ts` 设 `base: './'`（产物资源用相对路径）
-  2. file:// 下 `fetch` 本地文件被 Chrome CORS 拦截 → 图片清单必须用 `<script>` 加载的 `images.js`，不能用 JSON + fetch
+  2. 媒体列表通过构建时注入的 `VITE_MEDIA_FILES` 配置，避免在 `file://` 下扫描本地目录
 
 ## 组件划分与状态流转
 
@@ -59,7 +59,7 @@ App
 ├── UsageView        (view === 'usage')
 │     大数字 / 7 日柱状图（纯 Tailwind div）/ 模型分布条 / mock 标识
 ├── ImageView        (view === 'image')
-│     读 window.WAIFU_IMAGES → <img> 全屏 cover，双 img 交替淡入淡出，30s 轮播
+│     读 VITE_MEDIA_FILES → <img>/<video> 全屏 cover，媒体交替淡入淡出，按配置间隔轮播
 └── ButtonBar（固定，≥64px 触屏按钮，shadcn Button）
       📊/🖼️ 切视图 | ⏭ 下一张 | 🔄 刷新（刷新中置灰）
 ```
@@ -68,19 +68,15 @@ App
 
 ## 数据契约
 
-### 图片清单（public/images.js）
+### 媒体配置（.env）
 
-普通 script（非模块），在 Vite 产物之前加载；构建时原样拷入 `dist/`：
-
-```js
-// 用户手动维护：加图 = 拷文件进 public/images/ + 在这里加一行 + bun run build
-window.WAIFU_IMAGES = [
-  "waifu1.png",
-  "scene01.webp",
-];
+```env
+VITE_MEDIA_FILES=waifu1.png,scene01.webp
+VITE_MEDIA_BASE_PATH=images
+VITE_MEDIA_INTERVAL_MS=30000
 ```
 
-前端读 `window.WAIFU_IMAGES`，拼 `images/<name>` 相对路径渲染。清单为空或字段不存在时显示空态。
+前端读取 `VITE_MEDIA_FILES`，拼接 `VITE_MEDIA_BASE_PATH/<name>` 相对路径渲染。清单为空时显示空态。
 
 ### Token 用量（src/lib/usage.ts）
 

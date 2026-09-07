@@ -14,12 +14,3 @@ export interface UsageData {
   week: { date: string; total: number }[];
   byModel: { model: string; total: number }[];
 }
-
-/** public/images.js 注入的全局图片清单 */
-declare global {
-  interface Window {
-    WAIFU_IMAGES?: string[];
-  }
-}
-
-export {};

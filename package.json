@@ -7,7 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint vite.config.ts && prettier --check src vite.config.ts index.html",
+    "lint:fix": "eslint vite.config.ts --fix && prettier --write src vite.config.ts index.html",
+    "format": "prettier --write src vite.config.ts index.html",
+    "format:check": "prettier --check src vite.config.ts index.html"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.3.3",
@@ -26,6 +30,12 @@
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
+    "eslint": "^9.35.0",
+    "@eslint/js": "^9.35.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "prettier": "^3.6.2",
+    "eslint-config-prettier": "^10.1.8",
     "typescript": "^7.0.2",
     "vite": "^8.2.2"
   }

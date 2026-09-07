@@ -25,7 +25,7 @@ timestamp: 2026-09-05T17:45:00+08:00
 ### 视图二：二次元图片/场景页
 
 - 轮播项目 `images/` 目录下的图片（jpg/png/webp/gif）
-- 图片清单由用户在 `public/images.js` 手动维护（纯前端无法自动扫目录，用户已知情并接受）
+- 媒体文件由用户通过 `.env` 中的 `VITE_MEDIA_FILES` 配置（纯前端无法自动扫目录，用户显式维护清单）
 - 图片全屏填充（`object-fit: cover`），淡入淡出切换
 - 默认 30 秒自动轮播
 
@@ -43,7 +43,7 @@ timestamp: 2026-09-05T17:45:00+08:00
 
 - **纯前端静态页面，无后端**：Windows 上浏览器直接以 `file://` 打开构建产物 `dist/index.html`，kiosk 全屏显示在副屏
 - 技术栈：**React 19 + Vite + TypeScript + Tailwind CSS + shadcn/ui**（`bun run build` 产出静态 `dist/`，以 `file://` 打开；包管理器用 bun）
-- 图片清单手动维护：`public/images.js`
+- 媒体清单配置：`.env` / `VITE_MEDIA_FILES`
 - 一键启动脚本 `start.bat`
 
 ## 非目标

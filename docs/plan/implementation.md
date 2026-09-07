@@ -20,16 +20,15 @@ timestamp: 2026-09-05T18:40:00+08:00
 
 > **已于 2026-09-05 完成**。实际执行采用手写确定性脚手架（未跑 `bun create vite` / `bunx shadcn init`，避免交互式提示与覆盖冲突），Button 组件为标准 shadcn 源码手写。实际版本：react 19.2.8 / vite 8.2.2 / tailwindcss 4.3.3 / typescript 7.0.2 / bun 1.3.4。注意 TS 7 已移除 `baseUrl`（paths 直接相对 tsconfig）；vite.config.ts 用 `import.meta.dirname` 而非 `__dirname`。
 
-**产出文件**：`package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`index.html`、`src/main.tsx`、`src/index.css`、`public/images.js`、`public/images/`（空目录）
+**产出文件**：`package.json`、`vite.config.ts`、`tsconfig*.json`、`components.json`、`index.html`、`src/main.tsx`、`src/index.css`、`.env.example`、`public/images/`（空目录）
 
 **实现要点**：
 - `bun create vite . --template react-ts`（在当前目录初始化）
 - 装 Tailwind（v4：`bun add tailwindcss @tailwindcss/vite`，vite 插件接入）
 - `bunx shadcn@latest init`（选深色基色），然后 `bunx shadcn@latest add button`
 - **`vite.config.ts` 必须加 `base: './'`**（否则 file:// 打开产物 404）
-- `public/images.js` 初始内容：`window.WAIFU_IMAGES = [];`（附注释说明用法）
-- `index.html` 中在模块 script 之前加 `<script src="./images.js"></script>`；`index.css` 设深色背景
-- 声明全局类型：`src/lib/types.ts` 里 `declare global { interface Window { WAIFU_IMAGES?: string[] } }`
+- `.env.example` 提供 `VITE_MEDIA_FILES`、`VITE_MEDIA_BASE_PATH` 和 `VITE_MEDIA_INTERVAL_MS`
+- `ImageView` 从 Vite 环境变量读取媒体配置；`index.css` 设主题背景
 
 **验收标准**：
 - `bun run dev` 能起，页面显示默认内容
@@ -60,10 +59,10 @@ timestamp: 2026-09-05T18:40:00+08:00
 **产出文件**：`src/components/ImageView.tsx`、`src/components/ButtonBar.tsx`、`src/App.tsx`（补全）
 
 **实现要点**：
-- ImageView：读 `window.WAIFU_IMAGES`，拼 `images/<name>`；双 `<img>` 交替 + CSS transition 淡入淡出；`object-fit: cover` 全屏；进入视图启动 30s 轮播，离开清除（useEffect cleanup）
+- ImageView：读 `VITE_MEDIA_FILES`，拼媒体相对路径；支持 `<img>`/`<video>` 全屏媒体和按配置间隔轮播
 - ButtonBar：shadcn Button，≥64px 触屏尺寸；📊/🖼️ 切视图、⏭ 下一张（清单 <2 张时隐藏）、🔄 刷新
 - 触摸手势：App 层 touchstart/touchend 计算横向位移（阈值 ~50px）——图片视图滑动切图，用量视图滑动切视图
-- 空态：清单为空/字段不存在 → 显示"把图片放进 public/images/ 并在 public/images.js 登记"
+- 空态：清单为空 → 显示"把媒体放进 public/images/ 并在 .env 登记"
 - 图片加载失败（onError）跳过该张
 
 **验收标准**：
@@ -83,7 +82,7 @@ timestamp: 2026-09-05T18:40:00+08:00
 
 **实现要点**：
 - `start.bat`：探测 Chrome/Edge 常见安装路径，kiosk 打开 `dist\index.html` 的 file:// 绝对路径；屏幕坐标由 PowerShell 自动探测（非主屏 + 宽高比最大优先），顶部 `MANUAL_POS` 可手动覆盖；无需起任何服务
-- `README.md`：开发（`bun run dev`）、构建（`bun run build`）、**加图流程**（拷图进 `public/images/` → 编辑 `public/images.js` → `bun run build`）、退出 kiosk（Alt+F4）、目录结构
+- `README.md`：开发（`bun run dev`）、构建（`bun run build`）、**媒体配置流程**（拷文件进 `public/images/` → 编辑 `.env` → `bun run build`）、退出 kiosk（Alt+F4）、目录结构
 
 **验收标准**：
 - 双击 `start.bat` 浏览器 kiosk 打开页面且功能正常
