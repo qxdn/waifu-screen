@@ -6,9 +6,13 @@ import { electrobunViteAliases } from "./.hutch/devkit/api/config/electrobun-vit
 export default defineConfig({
 	plugins: [react()],
 	resolve: {
-		alias: electrobunViteAliases(resolve(__dirname, ".hutch/devkit")),
+		alias: {
+			...electrobunViteAliases(resolve(__dirname, ".hutch/devkit")),
+			"@": resolve(__dirname, "src/mainview"),
+		},
 	},
 	root: "src/mainview",
+	publicDir: "../../public",
 	build: {
 		outDir: "../../dist",
 		emptyOutDir: true,

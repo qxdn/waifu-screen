@@ -7,7 +7,7 @@ export default {
 		version: "0.0.1",
 	},
 	build: {
-		mainProcess: "cottontail",
+		mainProcess: "bun",
 		cottontail: {
 			entrypoint: "src/bun/index.ts",
 		},

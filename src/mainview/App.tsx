@@ -1,115 +1,80 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Moon, RefreshCw, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ImageView } from "@/components/ImageView";
+import { UsageView } from "@/components/UsageView";
+import { getUsage } from "@/lib/usage";
+import type { UsageData } from "@/lib/types";
 
-function App() {
-	const [count, setCount] = useState(0);
+const limits = [
+	{ name: "Codex", tier: "Plus", used: "0%", weekly: "47%" },
+	{ name: "Claude", tier: "Pro", used: "4%", weekly: "3%" },
+	{ name: "OpenCode", tier: "Go", used: "0%", weekly: "100%" },
+];
+
+export default function App() {
+	const [usage, setUsage] = useState<UsageData | null>(null);
+	const [refreshing, setRefreshing] = useState(false);
+	const [dark, setDark] = useState(() => localStorage.getItem("waifu-theme") === "dark");
+	const [now, setNow] = useState(new Date());
+	const [view, setView] = useState<"usage" | "image">("usage");
+	const touch = useRef<number | null>(null);
+
+	useEffect(() => {
+		document.documentElement.classList.toggle("dark", dark);
+		localStorage.setItem("waifu-theme", dark ? "dark" : "light");
+	}, [dark]);
+
+	const refresh = useCallback(async () => {
+		setRefreshing(true);
+		try {
+			setUsage(await getUsage());
+		} finally {
+			setRefreshing(false);
+		}
+	}, []);
+
+	useEffect(() => {
+		void refresh();
+		const usageTimer = window.setInterval(() => void refresh(), 60000);
+		const clockTimer = window.setInterval(() => setNow(new Date()), 1000);
+		return () => {
+			window.clearInterval(usageTimer);
+			window.clearInterval(clockTimer);
+		};
+	}, [refresh]);
 
 	return (
-		<div className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 text-gray-900">
-			<div className="container mx-auto px-4 py-10 max-w-3xl">
-				<h1 className="text-5xl font-bold text-center text-white mb-2 drop-shadow-lg">
-					React + Tailwind + Vite
-				</h1>
-				<p className="text-xl text-center text-white/90 mb-10">
-					A fast Electrobun app with hot module replacement
-				</p>
-
-				<div className="bg-white rounded-xl shadow-xl p-8 mb-8">
-					<h2 className="text-2xl font-semibold text-indigo-600 mb-4">
-						Interactive Counter
-					</h2>
-					<p className="mb-4 text-gray-600">
-						Click the button below to test React state. With HMR enabled, you
-						can edit this component and see changes instantly without losing
-						state.
-					</p>
-					<div className="flex items-center gap-4">
-						<button
-							onClick={() => setCount((c) => c + 1)}
-							className="px-6 py-3 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 transition-colors shadow-md hover:shadow-lg"
-						>
-							Count: {count}
-						</button>
-						<button
-							onClick={() => setCount(0)}
-							className="px-4 py-3 bg-gray-200 text-gray-700 font-medium rounded-lg hover:bg-gray-300 transition-colors"
-						>
-							Reset
-						</button>
-					</div>
+		<main className="dashboard" onTouchStart={(event) => { touch.current = event.changedTouches[0]?.clientX ?? null; }} onTouchEnd={(event) => {
+			const end = event.changedTouches[0]?.clientX ?? 0;
+			if (touch.current !== null && Math.abs(end - touch.current) > 50) setView("image");
+			touch.current = null;
+		}}>
+			<aside className="panel left-panel">
+				<div className="eyebrow">LOCAL OPERATIONS <span className="status-pill">Active</span></div>
+				<div className="token-hero">
+					<div className="ring"><strong>{usage ? Math.round(usage.today.total / 15000) : 0}%</strong></div>
+					<div><p className="metric-label">TOKENS TODAY</p><h1>{usage ? (usage.today.total / 1e6).toFixed(1) : "0.0"}<small>M</small></h1><p className="muted">91% served from cache</p></div>
 				</div>
+				{usage && <UsageView usage={usage} />}
+			</aside>
 
-				<div className="bg-white rounded-xl shadow-xl p-8 mb-8">
-					<h2 className="text-2xl font-semibold text-indigo-600 mb-4">
-						Getting Started
-					</h2>
-					<ul className="space-y-3 text-gray-700">
-						<li className="flex items-start gap-2">
-							<span className="text-indigo-500 font-bold">1.</span>
-							<span>
-								Run{" "}
-								<code className="bg-gray-100 px-2 py-1 rounded text-sm">
-									hutch run dev
-								</code>{" "}
-								for development without HMR
-							</span>
-						</li>
-						<li className="flex items-start gap-2">
-							<span className="text-indigo-500 font-bold">2.</span>
-							<span>
-								Run{" "}
-								<code className="bg-gray-100 px-2 py-1 rounded text-sm">
-									hutch run dev:hmr
-								</code>{" "}
-								for development with hot reload
-							</span>
-						</li>
-						<li className="flex items-start gap-2">
-							<span className="text-indigo-500 font-bold">3.</span>
-							<span>
-								Run{" "}
-								<code className="bg-gray-100 px-2 py-1 rounded text-sm">
-									hutch run build:canary
-								</code>{" "}
-								to build for production
-							</span>
-						</li>
-					</ul>
+			<section className="workspace">
+				<header className="workspace-header"><span className="eyebrow">WORKSPACE <i className="live-dot">● Running</i></span><time>{now.toLocaleTimeString()}</time></header>
+				<div className="media-stage"><ImageView /></div>
+				<div className="workspace-controls">
+					<Button variant="outline" size="icon-lg" title="切换视图" aria-label="切换视图" onClick={() => setView(view === "usage" ? "image" : "usage")}>▤</Button>
+					<Button variant="outline" size="icon-lg" title="下一张" aria-label="下一张" onClick={() => window.dispatchEvent(new Event("waifu-next"))}>›</Button>
+					<Button variant="outline" size="icon-lg" title="刷新" aria-label="刷新" onClick={() => void refresh()} disabled={refreshing}><RefreshCw className={refreshing ? "spin" : ""} /></Button>
+					<Button variant="outline" size="icon-lg" title="切换主题" aria-label="切换主题" onClick={() => setDark((value) => !value)}>{dark ? <Sun /> : <Moon />}</Button>
 				</div>
+			</section>
 
-				<div className="bg-white rounded-xl shadow-xl p-8">
-					<h2 className="text-2xl font-semibold text-indigo-600 mb-4">Stack</h2>
-					<div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-						<div className="text-center p-4 bg-gray-50 rounded-lg">
-							<div className="text-3xl mb-2">⚡</div>
-							<div className="font-medium">Electrobun</div>
-						</div>
-						<div className="text-center p-4 bg-gray-50 rounded-lg">
-							<div className="text-3xl mb-2">⚛️</div>
-							<div className="font-medium">React</div>
-						</div>
-						<div className="text-center p-4 bg-gray-50 rounded-lg">
-							<div className="text-3xl mb-2">🎨</div>
-							<div className="font-medium">Tailwind</div>
-						</div>
-						<div className="text-center p-4 bg-gray-50 rounded-lg">
-							<div className="text-3xl mb-2">🔥</div>
-							<div className="font-medium">Vite HMR</div>
-						</div>
-					</div>
-				</div>
-
-				<div className="text-center text-white/80 mt-10 p-6 bg-white/10 rounded-lg backdrop-blur">
-					<p>
-						Edit{" "}
-						<code className="bg-white/20 px-2 py-1 rounded text-sm">
-							src/mainview/App.tsx
-						</code>{" "}
-						and save to see HMR in action
-					</p>
-				</div>
-			</div>
-		</div>
+			<aside className="panel right-panel">
+				<div className="eyebrow">PLAN LIMITS <span className="status-pill">Active</span></div>
+				{limits.map((limit) => <div className="limit-card" key={limit.name}><div className="limit-title"><strong>{limit.name}</strong><span>{limit.tier}</span></div><div className="limit-row"><b>{limit.used}</b><span>5h</span><em>Weekly<br /><strong>{limit.weekly}</strong></em></div><div className="progress"><i style={{ width: limit.used }} /></div></div>)}
+				<div className="costs"><div className="eyebrow">PROVIDER COSTS</div><div className="cost-row"><span>OpenAI</span><b>$0.02</b><b>$0.11</b><b>$9.41</b></div><div className="cost-row"><span>DeepSeek</span><b>¥31.57</b><b>¥192.50</b><b>¥381.04</b></div></div>
+			</aside>
+		</main>
 	);
 }
-
-export default App;
