@@ -1,63 +1,58 @@
-# Waifu Screen
+# React + Tailwind + Vite Electrobun Template
 
-触摸长条副屏伴侣应用：Token 用量仪表板 + 二次元图片轮播，带触屏按钮（切视图 / 下一张 / 刷新）。
+A fast Electrobun desktop app template with React, Tailwind CSS, and Vite for hot module replacement (HMR).
 
-技术栈：React 19 + Vite + TypeScript + Tailwind + shadcn/ui，纯前端静态产物，浏览器 kiosk 全屏在副屏，**无后端**。
-
-<!-- 效果图占位：截图放在 docs/ 后更新这里 -->
-
-## 快速开始
+## Getting Started
 
 ```bash
-bun install        # 首次安装依赖
-bun run build      # 构建到 dist/
+# Install dependencies
+hutch run install
+
+# Development without HMR (uses bundled assets)
+hutch run dev
+
+# Development with HMR (recommended)
+hutch run dev:hmr
+
+# Build for production
+hutch run build:canary
 ```
 
-然后**双击 `start.bat`** —— 自动探测浏览器与副屏，kiosk 全屏打开。
+## How HMR Works
 
-## 常用命令
+When you run `hutch run dev:hmr`:
 
-| 命令                | 作用                                        |
-| ------------------- | ------------------------------------------- |
-| `bun run dev`       | 开发服务器（热更新，http://localhost:5173） |
-| `bun run build`     | 类型检查 + 构建产物到 `dist/`               |
-| `bun run preview`   | 本地预览构建产物                            |
-| `bun run typecheck` | 仅 TypeScript 类型检查                      |
+1. **Vite dev server** starts on `http://localhost:5173` with HMR enabled
+2. **Electrobun** starts and detects the running Vite server
+3. The app loads from the Vite dev server instead of bundled assets
+4. Changes to React components update instantly without full page reload
 
-## 日常使用
+When you run `hutch run dev` (without HMR):
 
-- **启动**：双击 `start.bat`（自动选"非主屏中宽高比最大"的长条屏；单屏时回退主屏）
-- **退出 kiosk**：`Alt + F4`
-- **选屏不对**：双击 `check-screens.bat` 看屏幕列表，然后编辑 `start.bat` 顶部取消注释 `MANUAL_POS=X,Y` 手动指定
-- **想按 F11 退出全屏**：把 `start.bat` 顶部 `FULLSCREEN_MODE=--kiosk` 改为 `--start-fullscreen`
+1. Electrobun starts and loads from `views://mainview/index.html`
+2. Vite rebuilds the bundled assets before Electrobun starts
 
-## 媒体配置
-
-1. 复制 `.env.example` 为 `.env`
-2. 把媒体文件放进 `public/images/`（支持 jpg / png / webp / gif / mp4 / webm）
-3. 在 `.env` 的 `VITE_MEDIA_FILES` 中填写逗号分隔的文件名，例如 `scene.webp,loop.mp4`
-4. 按需调整 `VITE_MEDIA_BASE_PATH` 和 `VITE_MEDIA_INTERVAL_MS`
-5. 执行 `bun run build` 重新构建，再双击 `start.bat`
-
-`.env` 会在构建时注入前端，只能放公开配置；不要放 API Key、Token 或其他秘密。
-
-## 目录结构
+## Project Structure
 
 ```
-├── index.html / vite.config.ts / components.json
-├── src/               # React + TS 源码
-│   ├── App.tsx        # 根组件（视图切换骨架）
-│   ├── components/    # ui/ 为 shadcn 组件
-│   └── lib/           # usage.ts（mock）/ types.ts / utils.ts
-├── public/
-│   ├── images.js      # 旧版清单（不再使用）
-│   └── images/        # 图片文件
-├── dist/              # 构建产物 = 部署单元
-├── start.bat          # 一键启动（自动选副屏 kiosk）
-├── check-screens.bat  # 屏幕排查工具
-└── docs/              # OKF 知识包（需求/决策/架构/实施计划）
+├── src/
+│   ├── bun/
+│   │   └── index.ts        # Main process (Electrobun/Cottontail)
+│   └── mainview/
+│       ├── App.tsx         # React app component
+│       ├── main.tsx        # React entry point
+│       ├── index.html      # HTML template
+│       └── index.css       # Tailwind CSS
+├── electrobun.config.ts    # Electrobun configuration
+├── vite.config.ts          # Vite configuration
+├── tailwind.config.js      # Tailwind configuration
+└── package.json
 ```
 
-## 更多
+## Customizing
 
-项目知识与接力实施计划见 [docs/index.md](docs/index.md)（OKF 格式，给 agent 接力用）。
+- **React components**: Edit files in `src/mainview/`
+- **Tailwind theme**: Edit `tailwind.config.js`
+- **Vite settings**: Edit `vite.config.ts`
+- **Window settings**: Edit `src/bun/index.ts`
+- **App metadata**: Edit `electrobun.config.ts`
