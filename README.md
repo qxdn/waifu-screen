@@ -16,6 +16,10 @@ hutch run dev:hmr
 
 # Build for production
 hutch run build:canary
+
+# Check code quality and types
+bun run lint
+bun run typecheck
 ```
 
 ## How HMR Works

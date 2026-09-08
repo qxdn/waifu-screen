@@ -27,7 +27,7 @@ waifu-screen/
 │   │   ├── ImageView.tsx    # 图片轮播视图
 │   │   └── ButtonBar.tsx    # 触屏按钮栏
 │   └── lib/
-│       ├── usage.ts     # getUsage()（当前 mock）
+│       ├── usage.ts     # getUsage()（Electrobun RPC）
 │       ├── types.ts     # UsageData 等类型
 │       └── utils.ts     # shadcn cn() 等
 ├── public/              # Vite 原样拷贝目录
@@ -57,7 +57,7 @@ App
 ├── state: usage: UsageData（60s 轮询 getUsage() + 手动刷新）
 ├── 手势: touchstart/touchend → 左/右滑（usage 视图滑动切视图；image 视图滑动切图）
 ├── UsageView        (view === 'usage')
-│     大数字 / 7 日柱状图（纯 Tailwind div）/ 模型分布条 / mock 标识
+│     大数字 / 7 日柱状图（纯 Tailwind div）/ agent 与模型分布条
 ├── ImageView        (view === 'image')
 │     读 VITE_MEDIA_FILES → <img>/<video> 全屏 cover，媒体交替淡入淡出，按配置间隔轮播
 └── ButtonBar（固定，≥64px 触屏按钮，shadcn Button）
@@ -83,17 +83,17 @@ VITE_MEDIA_INTERVAL_MS=30000
 ```ts
 export interface UsageData {
   updatedAt: string;          // ISO 8601
-  mock: boolean;
   today: { input: number; output: number; total: number; sessions: number };
   week: { date: string; total: number }[];      // 近 7 日
-  byModel: { model: string; total: number }[];
+  byAgent: { agent: string; input: number; output: number; total: number; sessions: number }[];
+  byModel: { model: string; input: number; output: number; total: number }[];
 }
 
 export function getUsage(): Promise<UsageData>;
 ```
 
-- 当前返回内置 mock（`mock: true`，数值可随机扰动以便调试 UI）
-- **可替换性**：未来加后端时内部改为 `fetch('/api/usage')`，UI 零改动
+- 当前由 Bun 主进程执行内置 tok-scale，前端通过 Electrobun RPC 获取数据
+- **可替换性**：替换 provider/聚合器即可切换其他 agent 日志源，UI 零改动
 
 ## 构建命令
 

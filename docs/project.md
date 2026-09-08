@@ -19,8 +19,8 @@ timestamp: 2026-09-05T17:45:00+08:00
 
 - 展示 token 消耗统计：今日用量（大数字）、近 7 日趋势、按模型分组
 - 数据来源（当前 → 未来）：
-  1. **当前**：mock 数据（`getUsage()` 内置，`mock: true`）
-  2. **未来**：加小后端读本地 CLI 会话日志（Kimi CLI `~/.kimi`、Claude Code `~/.claude`）或平台 API，只改 `getUsage()` 实现，UI 不动
+  1. **当前**：由内置 tok-scale 提供真实 token 数据
+  2. **未来**：增加其他 agent provider 或平台 API，只改采集层，UI 不动
 
 ### 视图二：二次元图片/场景页
 
@@ -51,4 +51,4 @@ timestamp: 2026-09-05T17:45:00+08:00
 - 不做手机端 / 响应式小屏适配
 - 不上云、不做多用户
 - 不做用户登录/权限
-- 暂不接真实 token 数据源（mock 先行，`getUsage()` 接口预留，未来可加后端替换）
+- token 数据通过 tok-scale provider 获取；暂不接入官方 `5h` / `Weekly` 订阅限额
