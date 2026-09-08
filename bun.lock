@@ -12,7 +12,6 @@
         "react": "^18.3.1",
         "react-dom": "^18.3.1",
         "tailwind-merge": "^2.6.0",
-        "tokscale": "4.15.1",
       },
       "devDependencies": {
         "@eslint/js": "^10.0.1",
@@ -228,26 +227,6 @@
     "@rollup/rollup-win32-x64-gnu": ["@rollup/rollup-win32-x64-gnu@4.63.1", "", { "os": "win32", "cpu": "x64" }, "sha512-RgroPfMmKlD1RzSDxvwgcPiy2HNQKoYV7OmwIXDsk73uKW5t6B/V8KIy27SMv/FNXFo/oSBtWc9J0X7t91ezZg=="],
 
     "@rollup/rollup-win32-x64-msvc": ["@rollup/rollup-win32-x64-msvc@4.63.1", "", { "os": "win32", "cpu": "x64" }, "sha512-at8QVep6S3h5Y6gSbdGU06bRY5WJkf6WUduM9YtvYMbYhB1MOFfUgc6kehitQXzOtMSaT70q7f9ydPhpqu821w=="],
-
-    "@tokscale/cli": ["@tokscale/cli@4.15.1", "", { "optionalDependencies": { "@tokscale/cli-android-arm64": "4.15.1", "@tokscale/cli-darwin-arm64": "4.15.1", "@tokscale/cli-darwin-x64": "4.15.1", "@tokscale/cli-linux-arm64-gnu": "4.15.1", "@tokscale/cli-linux-arm64-musl": "4.15.1", "@tokscale/cli-linux-x64-gnu": "4.15.1", "@tokscale/cli-linux-x64-musl": "4.15.1", "@tokscale/cli-win32-arm64-msvc": "4.15.1", "@tokscale/cli-win32-x64-msvc": "4.15.1" }, "bin": { "tokscale": "bin.js" } }, "sha512-NXx8azcDpHGq56vvmBs/yGmOs4bKmzXAsZGCzAYQv/ciPpYbpuiuL4eDJEcd604uTCpmxHIOwLsEJJGZI0DRag=="],
-
-    "@tokscale/cli-android-arm64": ["@tokscale/cli-android-arm64@4.15.1", "", { "os": "android", "cpu": "arm64" }, "sha512-+B6qj2ET8ZOedochQuRkot9fKw7z2PJLUKp0ngjmTPX/Ix56Ricax4/RRqfVgt69XLtAlQ0aLD4EQT6zuGWg7g=="],
-
-    "@tokscale/cli-darwin-arm64": ["@tokscale/cli-darwin-arm64@4.15.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-qAW/FAg6GkMBdqdnRN1knjnPz5yoCnmvaVEQPmJPLVOcKC/V1v4JSbu6zFFfxoYA1rTJlj+D8rqd/uuBMnIrYw=="],
-
-    "@tokscale/cli-darwin-x64": ["@tokscale/cli-darwin-x64@4.15.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-HA8zg4p3CJYMbsU2S4saxuFT/0hTg5EW7O8+FxH4fL+X4jm12FuwLAmvQ0g3RZWsqgUKhb22+LdMgwvp7dJaqw=="],
-
-    "@tokscale/cli-linux-arm64-gnu": ["@tokscale/cli-linux-arm64-gnu@4.15.1", "", { "os": "linux", "cpu": "arm64" }, "sha512-W4YgugkNkh6TeApIbgjA+YYiogYl3NT0GPsTed/V8Qgh7b5Dv52Gp85ALgUvjUtKzPTC4g2wH0oE74w+9DZylg=="],
-
-    "@tokscale/cli-linux-arm64-musl": ["@tokscale/cli-linux-arm64-musl@4.15.1", "", { "os": "linux", "cpu": "arm64" }, "sha512-imbXQEjNdWj1jzZII5Qq/2F1vAVAtbbdrjbUzUAJHFOyD2VfLhBGV1YgpLiJml7efB1kFD7j5NbubT7nFWcxHg=="],
-
-    "@tokscale/cli-linux-x64-gnu": ["@tokscale/cli-linux-x64-gnu@4.15.1", "", { "os": "linux", "cpu": "x64" }, "sha512-bJLuRMnDWX4mXjgNma8DSJ6g/+xmSIt+eWrVOKgYcjQY4z2DJe6S0E9pH4trmUqmyTLk7KeynISOXEIBHz1jGw=="],
-
-    "@tokscale/cli-linux-x64-musl": ["@tokscale/cli-linux-x64-musl@4.15.1", "", { "os": "linux", "cpu": "x64" }, "sha512-BRKZ3oZaZjG2XeEv3ZJ++UCvgd3bOtd/pj8eC4X+yYU6CUwyNFvs1+9SGQF0J89/zz37kWESi8EpfjSE5j/wuA=="],
-
-    "@tokscale/cli-win32-arm64-msvc": ["@tokscale/cli-win32-arm64-msvc@4.15.1", "", { "os": "win32", "cpu": "arm64" }, "sha512-BYXfkRnAuPA7ZDK4pP8lnYBehiNSKOBVjtUknacBA3pOt2nmuWvZbRsuUvOZZK5o4Iak4hmuQnpvwPG3W1MoOQ=="],
-
-    "@tokscale/cli-win32-x64-msvc": ["@tokscale/cli-win32-x64-msvc@4.15.1", "", { "os": "win32", "cpu": "x64" }, "sha512-AYmG1sg26dcNhHnW6N6w6qYNS72OuCIphRCiciR8EnBFh9/OHGOamQbEt5MVdoHFUQMrzcqlR3mOMKI7irMdTw=="],
 
     "@types/babel__core": ["@types/babel__core@7.20.5", "", { "dependencies": { "@babel/parser": "^7.20.7", "@babel/types": "^7.20.7", "@types/babel__generator": "*", "@types/babel__template": "*", "@types/babel__traverse": "*" } }, "sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA=="],
 
@@ -620,8 +599,6 @@
     "tinyglobby": ["tinyglobby@0.2.17", "", { "dependencies": { "fdir": "^6.5.0", "picomatch": "^4.0.4" } }, "sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g=="],
 
     "to-regex-range": ["to-regex-range@5.0.1", "", { "dependencies": { "is-number": "^7.0.0" } }, "sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ=="],
-
-    "tokscale": ["tokscale@4.15.1", "", { "dependencies": { "@tokscale/cli": "4.15.1" }, "bin": { "tokscale": "bin.js" } }, "sha512-9xxZDfhGurx/sQfWfkdCBmETntMcjJ6rsIvdhk2a0khBzx+zUB309Ryzx+HmwALQGY1PFimFTbJxeHtOJJjNEQ=="],
 
     "tree-kill": ["tree-kill@1.2.2", "", { "bin": { "tree-kill": "cli.js" } }, "sha512-L0Orpi8qGpRG//Nd+H90vFB+3iHnue1zSSGmNOOCh1GLJ7rUKVwV2HvijphGQS2UmhUZewS9VgvxYIdgr+fG1A=="],
 
