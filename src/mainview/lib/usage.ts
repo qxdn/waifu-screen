@@ -1,29 +1,22 @@
-import type { UsageData } from "@/lib/types";
+import { Electroview } from "electrobun/view";
+import { USAGE_RPC_TIMEOUT_MS, type UsageRPC } from "../../shared/rpc";
+import type { UsageData } from "../../shared/usage-types";
 
+const usageRpc = Electroview.defineRPC<UsageRPC>({
+	handlers: { requests: {} },
+});
+
+// 初始化当前 webview 的 RPC transport，后续请求复用同一个 usageRpc。
+new Electroview({ rpc: usageRpc });
+
+/** 从 Bun 主进程读取真实的 Tokscale 用量数据。 */
 export async function getUsage(): Promise<UsageData> {
-	const jitter = (base: number) => Math.round(base * (0.8 + Math.random() * 0.4));
-	const week: UsageData["week"] = [];
-	for (let i = 6; i >= 0; i -= 1) {
-		const date = new Date();
-		date.setDate(date.getDate() - i);
-		week.push({ date: date.toISOString().slice(0, 10), total: jitter(120_000) });
-	}
-	const input = jitter(150_000);
-	const output = jitter(45_000);
-	return {
-		updatedAt: new Date().toISOString(),
-		mock: true,
-		today: {
-			input,
-			output,
-			total: input + output,
-			sessions: 1 + Math.floor(Math.random() * 6),
-		},
-		week,
-		byModel: [
-			{ model: "kimi-k2", total: jitter(320_000) },
-			{ model: "claude-sonnet-4", total: jitter(180_000) },
-			{ model: "gpt-5", total: jitter(90_000) },
-		],
-	};
+	const response = await usageRpc.request.getUsage(undefined, {
+		maxRequestTime: USAGE_RPC_TIMEOUT_MS,
+	});
+	if (response.success && response.data) return response.data;
+
+	const errorCode = response.errorCode ?? "unknown";
+	const errorMessage = response.errorMessage ?? "Tokscale request failed";
+	throw new Error(`[${errorCode}] ${errorMessage}`);
 }

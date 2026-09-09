@@ -1,3 +1,4 @@
+/** 媒体轮播所需的文件列表、基础路径和切换间隔。 */
 export interface MediaConfig {
 	files: string[];
 	basePath: string;
@@ -8,6 +9,7 @@ const DEFAULT_BASE_PATH = "images";
 const DEFAULT_INTERVAL_MS = 30_000;
 const MIN_INTERVAL_MS = 1_000;
 
+/** 从 Vite 环境变量读取并规范化媒体轮播配置。 */
 export function getMediaConfig(): MediaConfig {
 	const files = (import.meta.env.VITE_MEDIA_FILES ?? "")
 		.split(",")

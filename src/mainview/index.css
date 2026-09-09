@@ -13,6 +13,8 @@ body { margin: 0; min-width: 1000px; font-family: Inter, ui-sans-serif, system-u
 .eyebrow, .section-label, .metric-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: hsl(var(--muted-foreground)); }
 .eyebrow { display: flex; justify-content: space-between; align-items: center; }
 .status-pill { border: 1px solid hsl(var(--border)); border-radius: 999px; padding: 2px 7px; font-size: 9px; letter-spacing: 0; color: #6879a4; }
+.usage-actions { display: flex; align-items: center; gap: 6px; }
+.usage-refresh { width: 26px; height: 26px; }
 .token-hero { display: flex; align-items: center; gap: 16px; margin: 12px 0 18px; }
 .ring { display: grid; place-items: center; width: 64px; height: 64px; border: 7px solid #396ed5; border-right-color: #dce4f7; border-radius: 50%; color: #303746; }
 .dark .ring { color: #fff; border-right-color: #353949; }

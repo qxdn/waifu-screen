@@ -8,6 +8,10 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			...electrobunViteAliases(resolve(__dirname, ".hutch/devkit")),
+			"electrobun/view": resolve(
+				__dirname,
+				".hutch/devkit/api/browser/index.ts",
+			),
 			"@": resolve(__dirname, "src/mainview"),
 		},
 	},

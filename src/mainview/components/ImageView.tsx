@@ -5,7 +5,8 @@ function isVideo(name: string) {
 	return /\.(mp4|webm|ogg)$/i.test(name);
 }
 
-export function ImageView() {
+/** 展示配置中的图片或视频，并按指定间隔自动轮播。 */
+export const ImageView = () => {
 	const config = useMemo(() => getMediaConfig(), []);
 	const media = config.files;
 	const [index, setIndex] = useState(0);
@@ -48,4 +49,4 @@ export function ImageView() {
 			</div>
 		</div>
 	);
-}
+};
