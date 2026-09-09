@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getUsage } from "@/lib/usage";
 import type { UsageData } from "../../shared/usage-types";
 
@@ -9,6 +10,28 @@ interface UsagePanelProps {
 }
 
 const REFRESH_INTERVAL_MS = 60_000;
+
+const UsageSkeleton = () => (
+	<div className="usage-skeleton" aria-label="Loading usage data" aria-busy="true">
+		<div className="token-hero">
+			<Skeleton className="skeleton-ring" />
+			<div className="skeleton-stack">
+				<Skeleton className="skeleton-label" />
+				<Skeleton className="skeleton-token" />
+				<Skeleton className="skeleton-muted" />
+			</div>
+		</div>
+		<div className="stat-grid">
+			{[1, 2, 3].map((item) => <div key={item}><Skeleton className="skeleton-stat-label" /><Skeleton className="skeleton-stat-value" /></div>)}
+		</div>
+		<div className="section-label">7 DAY ACTIVITY</div>
+		<div className="bars skeleton-bars">
+			{[70, 38, 18, 24, 62, 50, 30].map((height, index) => <div className="bar-wrap" key={index}><Skeleton className="skeleton-bar" style={{ height: `${height}%` }} /><Skeleton className="skeleton-day" /></div>)}
+		</div>
+		<div className="section-label model-heading">MODELS</div>
+		{[1, 2, 3, 4].map((item) => <div className="model-row" key={item}><Skeleton className="skeleton-model-name" /><Skeleton className="skeleton-model-bar" /><Skeleton className="skeleton-model-value" /></div>)}
+	</div>
+);
 
 /** 获取并展示 Tokscale 用量，支持自动刷新和可选的手动刷新入口。 */
 export const UsagePanel = ({ showRefresh = true }: UsagePanelProps) => {
@@ -73,21 +96,17 @@ export const UsagePanel = ({ showRefresh = true }: UsagePanelProps) => {
 					)}
 				</div>
 			</div>
-			<div className="token-hero">
-				<div className="ring">
-					<strong>{cachePercentage}%</strong>
-				</div>
-				<div>
-					<p className="metric-label">TOKENS TODAY</p>
-					<h1>
-						{usage ? (usage.today.total / 1e6).toFixed(1) : "0.0"}
-						<small>M</small>
-					</h1>
-					<p className="muted">{cachePercentage}% served from cache</p>
-				</div>
-			</div>
+			{!usage && <UsageSkeleton />}
 			{usage && (
 				<div className="usage-detail">
+					<div className="token-hero">
+						<div className="ring"><strong>{cachePercentage}%</strong></div>
+						<div>
+							<p className="metric-label">TOKENS TODAY</p>
+							<h1>{(usage.today.total / 1e6).toFixed(1)}<small>M</small></h1>
+							<p className="muted">{cachePercentage}% served from cache</p>
+						</div>
+					</div>
 					<div className="stat-grid">
 						<div><span>Sessions</span><strong>{usage.today.sessions}</strong></div>
 						<div><span>Input</span><strong>{(usage.today.input / 1000).toFixed(1)}K</strong></div>

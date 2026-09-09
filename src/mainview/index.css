@@ -6,10 +6,10 @@
 .dark { --background: 232 14% 8%; --foreground: 240 20% 97%; --card: 232 14% 13%; --border: 232 12% 21%; --muted-foreground: 233 7% 64%; --input: 232 12% 21%; --ring: 220 65% 60%; --primary: 220 65% 60%; --primary-foreground: 0 0% 100%; --secondary: 232 12% 20%; --secondary-foreground: 240 20% 97%; --accent: 232 12% 20%; --accent-foreground: 240 20% 97%; }
 * { box-sizing: border-box; }
 html, body, #root { width: 100%; height: 100%; }
-body { margin: 0; min-width: 1000px; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-.dashboard { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(520px, 2fr) minmax(270px, 1fr); gap: 10px; height: 100vh; min-height: 440px; padding: 8px; background: hsl(var(--background)); color: hsl(var(--foreground)); }
-.panel, .workspace { min-width: 0; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); overflow: hidden; }
-.panel { padding: 14px 16px; }
+body { margin: 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.dashboard { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(520px, 2fr) minmax(180px, .72fr); gap: clamp(6px, .55vw, 10px); height: 100vh; min-height: 360px; padding: clamp(5px, .45vw, 8px); background: hsl(var(--background)); color: hsl(var(--foreground)); }
+.panel, .workspace { min-width: 0; min-height: 0; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); overflow: hidden; }
+.panel { padding: clamp(10px, .8vw, 14px) clamp(10px, .9vw, 16px); overflow: auto; }
 .eyebrow, .section-label, .metric-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: hsl(var(--muted-foreground)); }
 .eyebrow { display: flex; justify-content: space-between; align-items: center; }
 .status-pill { border: 1px solid hsl(var(--border)); border-radius: 999px; padding: 2px 7px; font-size: 9px; letter-spacing: 0; color: #6879a4; }
@@ -75,3 +75,41 @@ body { margin: 0; min-width: 1000px; font-family: Inter, ui-sans-serif, system-u
 .costs { margin-top: 28px; border-top: 1px solid hsl(var(--border)); padding-top: 14px; }
 .cost-row { display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 10px; align-items: center; margin-top: 14px; font-size: 10px; }
 .cost-row b { font-size: 12px; }
+.skeleton-ring { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; }
+.skeleton-stack { flex: 1; }
+.skeleton-label { width: 92px; height: 10px; }
+.skeleton-token { width: 112px; height: 28px; margin-top: 7px; }
+.skeleton-muted { width: 145px; height: 10px; margin-top: 7px; }
+.skeleton-stat-label { width: 52px; height: 9px; }
+.skeleton-stat-value { width: 68px; height: 16px; margin-top: 5px; }
+.skeleton-bar { width: 100%; border-radius: 2px 2px 0 0; }
+.skeleton-day { width: 18px; height: 8px; }
+.skeleton-model-name { width: 85px; height: 10px; }
+.skeleton-model-bar { height: 5px; }
+.skeleton-model-value { width: 32px; height: 9px; }
+@media (prefers-reduced-motion: reduce) { [data-slot="skeleton"] { animation: none; } }
+
+@media (max-width: 1280px) {
+	.dashboard { grid-template-columns: minmax(200px, 1fr) minmax(520px, 2.4fr) minmax(150px, .5fr); }
+	.right-panel { padding-inline: 10px; }
+	.cost-row { gap: 6px; }
+}
+
+@media (max-width: 1080px) {
+	.dashboard { grid-template-columns: minmax(170px, .85fr) minmax(520px, 2.8fr) minmax(120px, .4fr); }
+	.left-panel { padding-inline: 10px; }
+	.token-hero { gap: 10px; }
+	.ring { width: 54px; height: 54px; border-width: 6px; }
+	.skeleton-ring { width: 54px; height: 54px; }
+	.token-hero h1 { font-size: 24px; }
+	.stat-grid div { padding-inline: 4px; }
+}
+
+@media (max-width: 900px) {
+	.dashboard { grid-template-columns: minmax(145px, .72fr) minmax(520px, 3fr) minmax(100px, .3fr); }
+	.panel { padding-inline: 8px; }
+	.model-row { grid-template-columns: 1fr 34px; }
+	.model-row > i { display: none; }
+	.cost-row { grid-template-columns: 1fr auto; }
+	.cost-row b:nth-last-child(-n+2) { display: none; }
+}
