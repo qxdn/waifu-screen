@@ -184,12 +184,22 @@ function getOrCreateModel(agent: AgentUsage, modelName: string): ModelUsage {
 	return model;
 }
 
+function getLocalDateKey(date = new Date()): string {
+	const parts = new Intl.DateTimeFormat("en-CA", {
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+	}).formatToParts(date);
+	const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+}
+
 /** 将 Tokscale 的每日客户端/模型明细聚合为面板使用的数据结构。 */
 function toUsageData(graph: TokscaleGraph): UsageData {
 	const contributions = [...graph.contributions].sort((a, b) =>
 		a.date.localeCompare(b.date),
 	);
-	const today = contributions[contributions.length - 1];
+	const today = contributions.find((contribution) => contribution.date === getLocalDateKey());
 	const agents = new Map<string, AgentUsage>();
 
 	for (const contribution of contributions) {

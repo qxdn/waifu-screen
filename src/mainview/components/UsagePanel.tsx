@@ -117,7 +117,7 @@ export const UsagePanel = ({ showRefresh = true }: UsagePanelProps) => {
 						{usage.week.map((item) => (
 							<div className="bar-wrap" key={item.date}>
 								<i style={{ height: `${Math.max(8, (item.total / max) * 100)}%` }} />
-								<small>{new Date(item.date).toLocaleDateString([], { weekday: "short" }).slice(0, 2)}</small>
+								<small>{new Date(`${item.date}T00:00:00`).toLocaleDateString([], { month: "2-digit", day: "2-digit" })}</small>
 							</div>
 						))}
 					</div>
