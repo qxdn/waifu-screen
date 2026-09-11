@@ -68,15 +68,19 @@ App
 
 ## 数据契约
 
-### 媒体配置（.env）
+### 媒体配置（public/media.json）
 
 ```env
-VITE_MEDIA_FILES=waifu1.png,scene01.webp
-VITE_MEDIA_BASE_PATH=images
-VITE_MEDIA_INTERVAL_MS=30000
+{
+  "wallpaper": [
+    { "src": "waifu1.png" },
+    { "src": "scene01.webp" },
+    { "src": "clip.mp4" }
+  ]
+}
 ```
 
-前端读取 `VITE_MEDIA_FILES`，拼接 `VITE_MEDIA_BASE_PATH/<name>` 相对路径渲染。清单为空时显示空态。
+前端运行时读取 `public/media.json` 的 `wallpaper` 数组，从 `/images/<src>` 渲染；其他字段预留给后续媒体类型。清单为空或读取失败时显示空态。
 
 ### Token 用量（src/lib/usage.ts）
 

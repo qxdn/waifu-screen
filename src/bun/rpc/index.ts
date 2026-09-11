@@ -1,5 +1,5 @@
 import { defineElectrobunRPC } from "electrobun/main";
-import type { UsageRPC } from "../../shared/rpc";
+import type { AppRPC } from "../../shared/app-rpc";
 import {
 	ErrorCode,
 	RPCError,
@@ -11,6 +11,10 @@ import type {
 	ModelUsage,
 	UsageData,
 } from "../../shared/usage-types";
+import type {
+	HarnessAgentUsage,
+	HarnessUsageData,
+} from "../../shared/harness-usage-types";
 
 const TOKSCALE_COMMAND = ["tokscale", "graph", "--week", "--no-spinner"];
 
@@ -234,6 +238,45 @@ function toUsageData(graph: TokscaleGraph): UsageData {
 	};
 }
 
+/** 将相同的 Tokscale 图数据映射为第三面板的独立 Harness 契约。 */
+function toHarnessUsageData(graph: TokscaleGraph): HarnessUsageData {
+	const agents = new Map<string, HarnessAgentUsage>();
+	let totalTokens = 0;
+	let totalSessions = 0;
+	let totalCacheRead = 0;
+
+	for (const contribution of graph.contributions) {
+		for (const client of contribution.clients) {
+			const current = agents.get(client.client) ?? {
+				name: client.client,
+				input: 0,
+				output: 0,
+				cacheRead: 0,
+				tokens: 0,
+				sessions: 0,
+			};
+			const tokens = sumTokens(client.tokens);
+			current.input += client.tokens.input;
+			current.output += client.tokens.output;
+			current.cacheRead += client.tokens.cacheRead;
+			current.tokens += tokens;
+			current.sessions += client.messages;
+			agents.set(client.client, current);
+			totalTokens += tokens;
+			totalSessions += client.messages;
+			totalCacheRead += client.tokens.cacheRead;
+		}
+	}
+
+	return {
+		updatedAt: graph.generatedAt,
+		agents: [...agents.values()].sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name)),
+		totalTokens,
+		totalSessions,
+		cachePercentage: totalTokens ? Math.round((totalCacheRead / totalTokens) * 100) : 0,
+	};
+}
+
 /** 将未知异常统一包装为保留原始 cause 的 RPCError。 */
 function toRPCError(error: unknown): RPCError {
 	if (error instanceof RPCError) return error;
@@ -246,7 +289,7 @@ function toRPCError(error: unknown): RPCError {
 /**
  * rpc函数定义
  */
-export const rpc = defineElectrobunRPC<UsageRPC>("bun", {
+export const rpc = defineElectrobunRPC<AppRPC>("bun", {
 	handlers: {
 		requests: {
 			getUsage: async () => {
@@ -256,6 +299,16 @@ export const rpc = defineElectrobunRPC<UsageRPC>("bun", {
 				} catch (error) {
 					const rpcError = toRPCError(error);
 					console.error("[bun] getUsage failed", rpcError);
+					return errorResponse(rpcError);
+				}
+			},
+			getHarnessUsage: async () => {
+				try {
+					const graph = await readTokscaleGraph();
+					return successResponse(toHarnessUsageData(graph));
+				} catch (error) {
+					const rpcError = toRPCError(error);
+					console.error("[bun] getHarnessUsage failed", rpcError);
 					return errorResponse(rpcError);
 				}
 			},

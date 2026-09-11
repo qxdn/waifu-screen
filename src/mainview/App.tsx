@@ -1,4 +1,4 @@
-import { LimitsPanel } from "@/components/LimitsPanel";
+import { HarnessUsagePanel } from "@/components/HarnessUsagePanel";
 import { UsagePanel } from "@/components/UsagePanel";
 import { Workspace } from "@/components/Workspace";
 
@@ -7,7 +7,7 @@ const App = () => {
 		<main className="dashboard">
 			<UsagePanel showRefresh />
 			<Workspace />
-			<LimitsPanel />
+			<HarnessUsagePanel />
 		</main>
 	);
 };
