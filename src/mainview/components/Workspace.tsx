@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { ImageView } from "@/components/ImageView";
 import { Button } from "@/components/ui/button";
 
@@ -13,18 +13,6 @@ const WorkspaceClock = () => {
 
 	return <time>{now.toLocaleTimeString()}</time>;
 };
-
-const NextMediaButton = () => (
-	<Button
-		variant="outline"
-		size="icon-lg"
-		title="下一张"
-		aria-label="下一张"
-		onClick={() => window.dispatchEvent(new Event("waifu-next"))}
-	>
-		<ChevronRight />
-	</Button>
-);
 
 const ThemeButton = () => {
 	const [dark, setDark] = useState(
@@ -62,7 +50,6 @@ export const Workspace = () => (
 			<ImageView />
 		</div>
 		<div className="workspace-controls">
-			<NextMediaButton />
 			<ThemeButton />
 		</div>
 	</section>

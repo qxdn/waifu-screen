@@ -1,4 +1,4 @@
-import { defineElectrobunRPC } from "electrobun/main";
+import { defineElectrobunRPC, Utils } from "electrobun/main";
 import type { AppRPC } from "../../shared/app-rpc";
 import {
 	ErrorCode,
@@ -292,6 +292,19 @@ function toRPCError(error: unknown): RPCError {
 export const rpc = defineElectrobunRPC<AppRPC>("bun", {
 	handlers: {
 		requests: {
+			openExternalUrl: ({ url }: { url: string }) => {
+				try {
+					const parsed = new URL(url);
+					if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+						throw new Error("Only HTTP and HTTPS links can be opened");
+					}
+					return successResponse({ opened: Utils.openExternal(parsed.toString()) });
+				} catch (error) {
+					const rpcError = toRPCError(error);
+					console.error("[bun] openExternalUrl failed", rpcError);
+					return errorResponse(rpcError);
+				}
+			},
 			getUsage: async () => {
 				try {
 					const graph = await readTokscaleGraph();

@@ -1,4 +1,5 @@
 import { HarnessUsagePanel } from "@/components/HarnessUsagePanel";
+import { JuyaDailyPanel } from "@/components/JuyaDailyPanel";
 import { UsagePanel } from "@/components/UsagePanel";
 import { Workspace } from "@/components/Workspace";
 
@@ -7,7 +8,10 @@ const App = () => {
 		<main className="dashboard">
 			<UsagePanel showRefresh />
 			<Workspace />
-			<HarnessUsagePanel />
+			<div className="right-rail">
+				<HarnessUsagePanel />
+				<JuyaDailyPanel />
+			</div>
 		</main>
 	);
 };

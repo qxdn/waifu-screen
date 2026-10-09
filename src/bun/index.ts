@@ -38,7 +38,7 @@ async function getMainViewUrl(): Promise<string> {
 // Create the main application window
 const url = await getMainViewUrl();
 // TODO: 后续从命令里面获取
-const display = getDisplay(1)
+const display = getDisplay()
 
 
 const mainWindow = new BrowserWindow({
@@ -49,11 +49,11 @@ const mainWindow = new BrowserWindow({
 		...display.bounds
 	},
 	// 隐藏title，生产时需要
-	//titleBarStyle: "hidden"
+	titleBarStyle: "hidden"
 });
 
 
-mainWindow.setFullScreen(true)
+//mainWindow.setFullScreen(true)
 
 void mainWindow;
 
