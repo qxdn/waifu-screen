@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {},
+  "include": ["shared", "tests/types/shared.ts"]
+}
