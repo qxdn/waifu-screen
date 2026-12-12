@@ -1,11 +1,11 @@
 # 01 · 从空仓库到可安装的桌面程序
 
-[返回总计划](implementation.md) · 以下命令是实施步骤，尚未执行。每节单独提交，提交前检查暂存差异。
+[返回总计划](implementation.md) · A1 已完成本机开发和发布构建，A2 起待实施。每节单独提交，提交前检查暂存差异。
 
 ## A1 初始化工程
 
 1. 在仓库根目录检查 `git status --short --branch`。保留 docs 和 .git，在仓库外临时目录生成脚手架，审查后复制工程文件，避免覆盖文档。
-2. 记录 `node -v`、`pnpm -v`、`bun -v`、`rustc -vV`、`cargo -V`。检查 MSVC C++ 构建工具、Windows SDK 和 WebView2 Runtime。本机检查时 Rust 为 1.82.0，未验证其能编译最终依赖。按实际依赖最低要求选择可编译版本，用 rust-toolchain.toml 固定，避免修改全局默认工具链。
+2. 记录 `node -v`、`pnpm -v`、`bun -v`、`rustc -vV`、`cargo -V`。检查 MSVC C++ 构建工具、Windows SDK 和 WebView2 Runtime。本机全局 Rust 为 1.82.0，项目单独使用 1.95.0。按实际依赖最低要求选择可编译版本，用 rust-toolchain.toml 固定，避免修改全局默认工具链。
 3. 在临时目录执行 `pnpm create tauri-app`，选择 waifu-screen、TypeScript、pnpm、React、TypeScript。检查并记录应用标识符，正式分发前确定，后续变更会影响应用数据路径。确认 CLI 和 Rust 依赖均为 Tauri 2。
 4. 根目录只保留一个 package.json 和 pnpm-lock.yaml，提交 src-tauri/Cargo.lock。pnpm 管理 JS 依赖，Bun 仅用于运行和编译后端。不引入 monorepo、第二份 JS 锁文件或通用框架。
 5. 删除示例计数器、问候命令、示例资源和权限。先保留一个可正常关闭的普通窗口，用静态文字验证 React 挂载。忽略 target、dist、node_modules、生成的 sidecar 可执行文件、测试产物和本地配置。

@@ -1,0 +1,20 @@
+[package]
+name = "waifu-screen"
+version = "0.1.0"
+description = "Waifu Screen desktop application"
+edition = "2024"
+
+[lib]
+name = "waifu_screen_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+strip = true
