@@ -55,7 +55,7 @@ server/main.ts → ipc/router.ts → metrics/sampler.ts → providers
 
 ### A2b 本机主题偏好
 
-- 由前端 theme/preference.ts 独占 localStorage 键 `waifu-screen.theme.v1`，只读写 plana 或 arona。缺失、非法值和读取失败均回退 plana。写入失败时保留本次切换并提示未保存。
+- 由前端 theme/ThemeProvider.tsx 独占 localStorage 键 `waifu-screen.theme.v1`，只读写 plana 或 arona。缺失、非法值和读取失败均回退 plana。切换时自动保存主题偏好。
 - 主题与布局独立。管理面板取消的是插件草稿，已即时生效的主题保留。重置插件布局不会重置主题。首版无需 IPC 同步主题，也不在 layout.json 中重复保存。
 - 切换主题不得重新挂载角色、清空图表序列、重启采样或重启进程。测试同一页面连续切换后，视频节点、播放位置和订阅数保持正常。
 

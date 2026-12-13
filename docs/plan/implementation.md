@@ -6,7 +6,7 @@
 
 ## 实施入口
 
-A1、A2、A2a 已完成本地检查，下一步为 A2b。已确定 Tauri 2、Bun + TypeScript 后端、React、shadcn/ui、Tailwind CSS、Plana 与 Arona 双主题和现有三栏设计。pnpm、Zod 和存储格式是首轮建议，按验证结果调整。涉及命令、组件或协议时分别维护下列文档，本文只追踪范围与进度。
+A1 至 A2b 已完成本地检查，下一步为 A3a。已确定 Tauri 2、Bun + TypeScript 后端、React、shadcn/ui、Tailwind CSS、Plana 与 Arona 双主题和现有三栏设计。pnpm、Zod 和存储格式是首轮建议，按验证结果调整。涉及命令、组件或协议时分别维护下列文档，本文只追踪范围与进度。
 
 1. [工程初始化与打包](bootstrap.md) · 从脚手架、依赖检查到实际多屏验证。
 2. [前端组件与交互](frontend.md) · 文件位置、组件树、状态归属、触摸和渲染边界。

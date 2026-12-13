@@ -1,0 +1,20 @@
+:root,
+[data-theme="plana"] {
+  --background: #c6c3ed;
+  --background-end: #ecdef3;
+  --foreground: #2d3451;
+  --card: #fffeff;
+  --primary: #953053;
+  --muted: #f0f1f7;
+  --muted-foreground: #59607a;
+  --accent: #ffeaf1;
+  --border: #d6d9e6;
+  --input: #737993;
+  --ring: #c32960;
+  --boot-mark: #ff5c8b;
+  --chart-1: #d32a67;
+  --chart-2: #40689e;
+  --chart-3: #2d3451;
+  --chart-4: #b34839;
+  --chart-5: #66507e;
+}

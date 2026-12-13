@@ -1,6 +1,6 @@
 # Waifu Screen
 
-面向 Windows 触摸副屏的桌面应用。当前已接入 Tailwind CSS 4 和 shadcn/ui，窗口只显示 “Waifu Screen”，用于验证 React 挂载和 Tauri 构建。后续计划见 [开发路线](docs/plan/implementation.md)。
+面向 Windows 触摸副屏的桌面应用。当前窗口展示 Plana 与 Arona 主题选择器，默认使用 Plana。切换后偏好保存在当前 WebView 或浏览器的本地存储中。后续计划见 [开发路线](docs/plan/implementation.md)。
 
 ## 开发环境
 

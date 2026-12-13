@@ -28,7 +28,8 @@ src/
   platform/{desktop,sidecar,preview}.ts
   components/ui/                   shadcn/ui 基础组件
   components/ThemePicker.tsx       主题选择器
-  theme/{theme,preference}.ts      主题 ID、应用和偏好读写
+  theme/ThemeProvider.tsx          主题状态、偏好读写与 useTheme()
+  theme/theme.ts                   主题注册、类型与校验
   styles/globals.css               Tailwind 入口、语义映射和基础样式
   styles/themes/{plana,arona}.css  各主题的变量值
 ```
@@ -39,21 +40,27 @@ src/
 
 | 颜色角色 | Plana · 普拉娜 | Arona · 阿罗娜 |
 | --- | --- | --- |
-| 桌面与网格 | 淡薰衣草、灰紫网格 | 浅天蓝、青蓝网格 |
-| 卡片与正文 | 冷白卡片、深紫灰字 | 白色卡片、深海军蓝字 |
-| 主要动作与焦点 | 深莓紫按钮、玫粉强调 | 深湖蓝按钮、亮青强调 |
+| 桌面与三角纹理 | 淡紫到粉白 | 天蓝到浅青 |
+| 卡片与正文 | 冷白卡片、深蓝灰字 | 白色卡片、深海军蓝字 |
+| 主要动作与焦点 | 深玫红按钮、亮粉强调 | 深湖蓝按钮、亮青强调 |
 | 开机标志与认证反馈 | 粉色系 | 蓝色系 |
 
-保留相同的字体、间距、圆角、网格比例和触摸热区。状态警告与错误颜色保持相同含义。颜色为设计方向，最终色值以 1920 × 720 两组截图和可读性检查为准。
+保留相同的字体、间距、圆角、纹理比例和触摸热区。状态警告与错误颜色保持相同含义。界面使用角色与教室贴图取色，保留文字对比度。下列颜色来自图集中的不透明像素，未计入运行时叠加的光效。
 
-- 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，globals.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、grid-line、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
+- Plana 用 NP0035_spr 的 B_Coat 主色 #2D3451、B_Hair 主色 #F8E1ED 和 R_Halo 主色 #FF5C8B。常态光环 halo_normal 的亮粉区域也用于核对色相。按钮用加深的玫红，桌面参考什亭之匣启动截图，避开中央标志，从顶部到底部取近似色 #C6C3ED 和 #ECDEF3。
+- Arona 用 arona_spr 的 halo_normal_00 青色 #48EDFA 和日间教室 arona_workpage_daytime 的 Black_class_room 暗部 #23598F。取色采用按 RGB 总和分为五组后的组内通道中位数。桌面沿用相同的大三角纹理，蓝青渐变 #A1DAFA 到 #E0F9FC 为设计配色。
+- 按钮、卡片和边框是适配两套主题的设计值，未直接读取游戏 UI 控件配置。
+
+- ThemeProvider 用 useState 惰性读取偏好，通过 useLayoutEffect 在 React 提交后、浏览器绘制前同步 data-theme。需要切换主题或读取角色 ID 时，从 `@/theme/ThemeProvider` 导入 `useTheme()`，通过 `{ theme, setTheme }` 读取和切换主题。切换时自动保存。纯样式组件直接使用语义颜色。
+- 添加角色时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 globals.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。
+- 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，globals.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
 - 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。角色视频和认证素材保留原色，切换主题不替换角色。特殊动画可单独写 CSS。
 - 首帧在 React 挂载和异步初始化前读取本地偏好，将主题写入 document.documentElement。静态兜底与预加载脚本均遵守 Tauri CSP。React 从根节点初始值读取，后续由同一个主题控制器更新。只让选择器订阅主题值，其他组件通过 CSS 自动响应。
 - 长按侧栏 → 管理面板 → 外观 → 选择带名字和色样的单选项。立即应用并独立保存。选中状态有对勾及文字，避免只凭颜色判断。面板保留插件编辑入口，不增加固定按钮。
 
 | 场景 | 复用组件 | 本项目负责 |
 | --- | --- | --- |
-| 外观设置 | RadioGroup、Label | ThemePicker 的色样、偏好读写 |
+| 外观设置 | RadioGroup、Label | ThemePicker 的色样与选择反馈 |
 | 插件管理 | Sheet、Switch、Button | 侧栏位置、排序、长按和草稿 |
 | 指标卡片 | Card、CardHeader、CardContent | WidgetFrame 统一标题与内容区 |
 | 容量展示 | Progress | CapacityBar 负责单位、缺失状态与百分比 |

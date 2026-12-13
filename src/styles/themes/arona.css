@@ -1,0 +1,19 @@
+[data-theme="arona"] {
+  --background: #a1dafa;
+  --background-end: #e0f9fc;
+  --foreground: #1d2639;
+  --card: #ffffff;
+  --primary: #23598f;
+  --muted: #edf7fc;
+  --muted-foreground: #425f78;
+  --accent: #e0f7ff;
+  --border: #c5ddec;
+  --input: #60839a;
+  --ring: #0076aa;
+  --boot-mark: #48edfa;
+  --chart-1: #007ab8;
+  --chart-2: #00818c;
+  --chart-3: #23598f;
+  --chart-4: #a74665;
+  --chart-5: #39798a;
+}
