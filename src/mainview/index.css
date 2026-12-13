@@ -1,10 +1,8 @@
-@import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import "tailwindcss" source("./");
 @import "@fontsource-variable/geist";
 
-@import "./themes/plana.css";
-@import "./themes/arona.css";
+@import "./styles/themes/plana.css";
+@import "./styles/themes/arona.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -78,7 +76,7 @@
   }
   html[data-theme] body {
     background-image:
-      url("./shittim-pattern.svg"),
+      url("./styles/shittim-pattern.svg"),
       linear-gradient(var(--background), var(--background-end));
     background-position: center;
     background-size:

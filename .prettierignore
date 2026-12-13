@@ -1,4 +1,7 @@
-pnpm-lock.yaml
-src-tauri/
+hutch.lock
 docs/
 .github/modernize/
+.hutch/
+.cottontail-tmp/
+build/
+artifacts/

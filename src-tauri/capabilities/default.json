@@ -1,8 +1,0 @@
-{
-  "identifier": "default",
-  "description": "Main window without privileged commands",
-  "windows": [
-    "main"
-  ],
-  "permissions": []
-}

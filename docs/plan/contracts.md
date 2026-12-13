@@ -4,7 +4,7 @@
 
 ## 先用时钟验证插件机制
 
-内置组件统一叫 Widget，避免与 Tauri 原生插件混淆。首版每种最多一个实例，保留实例 ID 以支持后续扩展。以下为接口草案，不是已经实现的代码。
+内置组件统一叫 Widget。首版每种最多一个实例，保留实例 ID 以支持后续扩展。以下为接口草案，不是已经实现的代码。
 
 ```ts
 type WidgetInstance = { id: string; type: string; settings: unknown }
@@ -23,35 +23,12 @@ type WidgetDefinition = {
 
 ## 进程间通信
 
-```text
-React Widget → 指标订阅接口 → platform/sidecar.ts
-                            ↓ stdin / stdout
-server/main.ts → ipc/router.ts → metrics/sampler.ts → providers
-                               → layout/store.ts
-```
+桌面 RPC 暂缓接入。后续按实际业务定义共享类型、主进程处理函数和前端调用。
 
-- shared/protocol.ts 定义消息、版本和运行时校验，shared/layout.ts 与 shared/metrics.ts 定义数据。计划采用 Zod 推导类型，避免两端重复声明。只共享跨进程内容，React 组件和释放函数不参与序列化。
-- platform/desktop.ts 组装真实服务，platform/preview.ts 提供相同接口的固定数据。前端组件不自行判断运行环境。
-- server/main.ts 只组装服务和生命周期。ipc/stdio.ts 管理字节流和换行。ipc/router.ts 只做校验与分发。拒绝未知方法，不反射调用、不执行来自插件的命令。
-
-### A3 协议样例
-
-```jsonl
-{"kind":"request","id":"1","method":"hello","params":{"version":1}}
-{"kind":"result","id":"1","data":{"version":1}}
-{"kind":"request","id":"2","method":"metrics.subscribe","params":{"topic":"cpu"}}
-{"kind":"result","id":"2","data":{"subscriptionId":"sub1"}}
-{"kind":"event","subscriptionId":"sub1","topic":"cpu","data":{"at":1797072000000,"usagePct":26}}
-{"kind":"request","id":"3","method":"metrics.unsubscribe","params":{"subscriptionId":"sub1"}}
-{"kind":"result","id":"3","data":null}
-{"kind":"error","id":"4","code":"UNAVAILABLE","message":"GPU unavailable"}
-```
-
-最小阶段只实现 hello 与 ping，订阅示例先用测试源验证。开发时核实 Tauri shell 输出事件是否已经按行切分，按实际接口解析。原始流测试覆盖拆包、粘包、中文跨块、非法 JSON 和超限行。日志只走 stderr。
-
-- 状态为 starting、ready、offline。握手前不发业务请求。请求默认 5 秒超时并移除等待项，忽略迟到结果。协议不兼容给出版本错误，不循环拉起。
-- 意外退出立即结束待处理请求并标记数据过期，按 1、2、4 秒最多自动重试三次，之后允许手动重试。恢复后只重订阅当前活跃项，丢弃旧连接事件。写操作不盲目重放。
-- 正常关闭先停止重启与新请求，再释放订阅、完成在途保存、请求退出。子进程监听 stdin 关闭，必要时限时终止。测试 React StrictMode 重挂载、窗口刷新和异常关闭无重复进程。
+- 主进程校验参数，前端用 Zod 校验响应。传输异常由调用方捕获。
+- 成功返回 data、errorCode、errorMessage、traceId、success，错误字段为 null。失败时 data 为 null，errorCode 只校验字符串类型。非法参数返回 10001。
+- 每个请求生成独立的 OpenTelemetry span，响应中的 traceId 只校验字符串类型。接入时再配置日志和导出。
+- 指标按 subscriptionId 分发，最后一位订阅者离开后停止采集。
 
 ### A2b 本机主题偏好
 
@@ -75,12 +52,12 @@ server/main.ts → ipc/router.ts → metrics/sampler.ts → providers
 | 磁盘 | 30 秒 | 按卷返回总量和可用量，单卷失败局部降级 |
 | GPU | 3 秒 | 先检测驱动和采集能力，区分利用率与温度，缺失数据不填零 |
 
-优先做 CPU 一条完整链路，验证候选依赖在 Bun 编译产物中可用后再扩展。服务端按数据源共享采样，首个订阅开始，最后一个取消即停止。同源请求不重叠，慢采集不拖住其他源。前端只保留有限历史。为新指标增加 provider、协议校验、fixture、展示组件和测试，禁止组件自行轮询系统。
+优先做 CPU 一条完整链路，验证候选依赖在 桌面发布产物中可用后再扩展。服务端按数据源共享采样，首个订阅开始，最后一个取消即停止。同源请求不重叠，慢采集不拖住其他源。前端只保留有限历史。为新指标增加 provider、协议校验、fixture、展示组件和测试，禁止组件自行轮询系统。
 
 ## CR 检查清单
 
 - [ ] 变更是否只覆盖一个可验证行为？新增依赖是否有具体使用点？
-- [ ] Widget 是否绕过平台层？Rust 是否混入指标采集、角色规则或布局业务？
+- [ ] Widget 是否绕过平台层？窗口入口是否混入指标采集、角色规则或布局业务？
 - [ ] 每个监听器、订阅、定时器与子进程是否有清理路径？重复挂载结果是否一致？
 - [ ] 类型检查之外是否验证输入、错误和恢复路径？模拟数据能否误入正式采集链路？
 - [ ] 明确列出实际跑过的单测、浏览器、安装包和真机检查。未执行项保留未勾选。

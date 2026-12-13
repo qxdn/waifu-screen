@@ -5,8 +5,8 @@ dist/
 .env.*
 !.env.example
 *.log
-coverage/
-playwright-report/
-test-results/
-src-tauri/binaries/
+.hutch/
+.cottontail-tmp/
+build/
+artifacts/
 *.tsbuildinfo

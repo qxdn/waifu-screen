@@ -7,7 +7,7 @@
 按功能组织。下列名称是建议的文件名，随对应提交创建。纯展示的小片段先放在所属组件内，出现独立逻辑、复用或测试需求再拆出。
 
 ```text
-src/
+src/mainview/
   main.tsx                         注入平台实现、挂载 React
   app/App.tsx                      只选择当前屏幕
   app/session.ts                   纯状态转换及事件
@@ -25,12 +25,12 @@ src/
   widgets/registry.ts
   widgets/layout.ts
   widgets/builtin/{system,network,storage,clock}/
-  platform/{desktop,sidecar,preview}.ts
+  platform/{desktop,client,preview}.ts
   components/ui/                   shadcn/ui 基础组件
   components/ThemePicker.tsx       主题选择器
   theme/ThemeProvider.tsx          主题状态、偏好读写与 useTheme()
   theme/theme.ts                   主题注册、类型与校验
-  styles/globals.css               Tailwind 入口、语义映射和基础样式
+  index.css               Tailwind 入口、语义映射和基础样式
   styles/themes/{plana,arona}.css  各主题的变量值
 ```
 
@@ -52,10 +52,10 @@ src/
 - 按钮、卡片和边框是适配两套主题的设计值，未直接读取游戏 UI 控件配置。
 
 - ThemeProvider 用 useState 惰性读取偏好，通过 useLayoutEffect 在 React 提交后、浏览器绘制前同步 data-theme。需要切换主题或读取角色 ID 时，从 `@/theme/ThemeProvider` 导入 `useTheme()`，通过 `{ theme, setTheme }` 读取和切换主题。切换时自动保存。纯样式组件直接使用语义颜色。
-- 添加角色时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 globals.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。
-- 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，globals.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
+- 添加角色时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 index.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。
+- 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，index.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
 - 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。角色视频和认证素材保留原色，切换主题不替换角色。特殊动画可单独写 CSS。
-- 首帧在 React 挂载和异步初始化前读取本地偏好，将主题写入 document.documentElement。静态兜底与预加载脚本均遵守 Tauri CSP。React 从根节点初始值读取，后续由同一个主题控制器更新。只让选择器订阅主题值，其他组件通过 CSS 自动响应。
+- ThemeProvider 初始化时读取偏好，通过 useLayoutEffect 在绘制前设置根节点的 data-theme。组件使用 CSS 变量响应切换。
 - 长按侧栏 → 管理面板 → 外观 → 选择带名字和色样的单选项。立即应用并独立保存。选中状态有对勾及文字，避免只凭颜色判断。面板保留插件编辑入口，不增加固定按钮。
 
 | 场景 | 复用组件 | 本项目负责 |
@@ -91,7 +91,7 @@ DesktopScreen
 | App | session 状态和启动事件 | 不解析协议、不采样、不管理动画帧 |
 | BootScreen | 素材就绪和动画完成后发 ready | 淡紫几何背景、粉色 S 和圆环。动画时长与加载成功分开判断 |
 | FingerScreen | 图片、归一化热点、onConfirm | 支持 pointer 与键盘。只触发一次，转场中屏蔽重复输入 |
-| hitTest | 容器矩形、素材尺寸、指针坐标 | 纯函数，与 UI 和 Tauri 解耦 |
+| hitTest | 容器矩形、素材尺寸、指针坐标 | 纯函数，与 UI 和 Electrobun 解耦 |
 
 状态只允许 boot → waiting → unlocking → desktop。图片失败显示重试，后端不可用时允许进入降级桌面。离开页面取消计时器、动画监听和异步回调。进入桌面前侧栏不可交互。
 

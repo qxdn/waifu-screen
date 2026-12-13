@@ -1,54 +1,32 @@
 # Waifu Screen
 
-面向 Windows 触摸副屏的桌面应用。当前窗口展示 Plana 与 Arona 主题选择器，默认使用 Plana。切换后偏好保存在当前 WebView 或浏览器的本地存储中。后续计划见 [开发路线](docs/plan/implementation.md)。
+面向 Windows 触摸副屏的桌面应用。当前界面为 Plana 与 Arona 主题选择器，偏好保存在 WebView 或浏览器中。[开发路线](docs/plan/implementation.md)
 
-## 开发环境
+## 开发
 
-- Windows x64，安装 [Tauri Windows 构建依赖](https://v2.tauri.app/start/prerequisites/)（MSVC C++ 工具、Windows SDK、WebView2 Runtime）。
-- Node.js 24、pnpm 9.15.4 和 rustup。仓库的 rust-toolchain.toml 指定 Rust 1.95.0，首次构建需要下载工具链和 Cargo 依赖。
-- 依赖由 pnpm-lock.yaml 和 src-tauri/Cargo.lock 锁定。此阶段无需安装 Bun。
-
-## 本地启动
-
-在仓库根目录运行以下命令。
+工程基于 [Electrobun 2.0.1 React + Tailwind + Vite 模板](https://github.com/blackboardsh/electrobun/tree/v2.0.1/templates/react-tailwind-vite)。Windows 开发机准备 WebView2、[Hutch](https://docs.electrobun.dev/electrobun/guides/hutch/) 和 Node.js 24。项目锁定 Hutch 0.24.3，由它管理依赖、SDK 与桌面任务。前端用 React 18、Vite 6 和 Tailwind CSS 4。首次运行需要联网。
 
 ```powershell
-pnpm install --frozen-lockfile
-pnpm dev
+hutch run install
+hutch run dev
 ```
 
-开发命令会启动 Vite 并打开普通桌面窗口。关闭该窗口或在终端按 Ctrl+C 结束。仅查看网页时单独运行 `pnpm dev:web`，访问 http://localhost:1420。两个模式共用端口，请勿同时运行。
+| 命令                   | 用途                                    |
+| ---------------------- | --------------------------------------- |
+| hutch run install      | 根据 hutch.lock 冻结安装                |
+| hutch run start        | 构建前端并打开桌面窗口                  |
+| hutch run dev          | 使用整应用监听模式                      |
+| hutch run dev:hmr      | 同时启动 Vite 和桌面，支持 React 热更新 |
+| hutch run hmr          | 单独启动 Vite，端口 5173                |
+| hutch run build        | 打包 stable 版本到 artifacts            |
+| hutch run build:canary | 打包 canary 版本                        |
 
-## UI 组件
+使用 Ctrl+C 停止开发任务，打包前退出监听以释放构建锁。未生成 SDK 时可运行 `hutch electrobun prepare`。
 
-使用 shadcn CLI 4.24.1 的 Radix Nova 预设。组件源码位于 `src/components/ui`，全局样式由 `src/main.tsx` 引入一次。新增组件时运行 `pnpm dlx shadcn@4.24.1 add <组件名>`，确认生成的导入、样式和依赖差异后再格式化。项目通过 `@/lib/utils` 统一导出 cn。
+## 目录
 
-## 提交前检查
+- src/bun/index.ts 是 Cottontail 主进程入口，默认在 (200, 200) 打开 900 × 700 的普通窗口。
+- src/mainview 是 Vite 根目录，包含 React 页面和主题。开发版检查本地 Vite 服务，发布版加载 views://mainview/index.html。
+- src/shared 保存跨端契约和校验规则。
 
-运行 `pnpm check` 依次检查 Prettier、ESLint、TypeScript 和 Vitest。格式问题可用 `pnpm format` 修复。单独运行 `pnpm typecheck` 会检查前端、后端、共享代码与工具四个 TS 项目。`tests/types` 中的文件只做编译期验证。
-
-- `src/` 使用浏览器 API，只有 `src/platform/` 可以导入 Tauri。别名 `@/` 指向前端根目录。
-- `server/` 使用 Bun。两端通过 `shared/` 共享平台无关的代码，不互相导入。
-- `src/widgets/builtin/` 下各插件独立，使用注入的数据接口。边界测试见 `tests/boundaries.test.mjs`。
-
-改动原生工程时，在 src-tauri 目录运行以下命令。Windows CI 在推送和 PR 上执行相同检查。
-
-```powershell
-rustup component add rustfmt clippy
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-```
-
-## 构建
-
-```powershell
-pnpm build
-```
-
-该命令会先执行 `pnpm build:web`（TypeScript 检查与 Vite 构建），再编译桌面程序。首次打包可能需要联网下载 WiX 工具。
-
-- 桌面程序位于 `src-tauri/target/release/waifu-screen.exe`。
-- Windows 安装包位于 `src-tauri/target/release/bundle/msi/`。本地构建默认未签名。
-
-应用标识符暂定为 `com.qxdn.waifu-screen`。正式分发前确认，避免后续变更导致应用数据路径变化。
+当前启动流程不启用桌面 RPC。后续接入方案见[通信契约](docs/plan/contracts.md)。

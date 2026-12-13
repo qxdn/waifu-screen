@@ -10,18 +10,17 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm build:web
-      - run: rustup component add rustfmt clippy
-      - run: cargo fmt --check
-        working-directory: src-tauri
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: src-tauri
-      - run: cargo test --locked
-        working-directory: src-tauri
+      - name: Install Hutch
+        shell: pwsh
+        run: |
+          & ([scriptblock]::Create((Invoke-RestMethod https://hutch.blackboard.sh/hutch/install.ps1)))
+          "$HOME\.hutch\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+      - run: hutch run install
+      - run: hutch electrobun prepare
+      - run: hutch pm exec -- prettier --check .
+      - run: hutch pm exec -- eslint . --max-warnings 0
+      - run: hutch pm exec -- tsc
+      - run: hutch run build

@@ -1,34 +1,24 @@
-import { fileURLToPath } from "node:url";
-import { defineConfig } from "vite";
 import tailwindcss from "@tailwindcss/vite";
+import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import process from "node:process";
-const host = process.env.TAURI_DEV_HOST;
+import { resolve } from "node:path";
+import { electrobunViteAliases } from "./.hutch/devkit/api/config/electrobun-vite";
 
-// https://vite.dev/config/
-export default defineConfig(() => ({
-  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+export default defineConfig({
   plugins: [react(), tailwindcss()],
-
-  // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
-  //
-  // 1. prevent Vite from obscuring rust errors
-  clearScreen: false,
-  // 2. tauri expects a fixed port, fail if that port is not available
-  server: {
-    port: 1420,
-    strictPort: true,
-    host: host || false,
-    hmr: host
-      ? {
-          protocol: "ws",
-          host,
-          port: 1421,
-        }
-      : undefined,
-    watch: {
-      // 3. tell Vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
-    },
+  resolve: {
+    alias: [
+      ...electrobunViteAliases(resolve(__dirname, ".hutch/devkit")),
+      { find: "@", replacement: resolve(__dirname, "src/mainview") },
+    ],
   },
-}));
+  root: "src/mainview",
+  build: {
+    outDir: "../../dist",
+    emptyOutDir: true,
+  },
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
+});

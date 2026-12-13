@@ -1,18 +1,34 @@
 {
-  "compilerOptions": { "paths": { "@/*": ["./src/*"] } },
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.app.json"
+  "extends": "./.hutch/devkit/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/mainview/*"],
+      "electrobun": [".hutch/devkit/api/sdks/main/index.ts"],
+      "electrobun/main": [".hutch/devkit/api/sdks/main/index.ts"],
+      "electrobun/view": [".hutch/devkit/api/browser/index.ts"]
     },
-    {
-      "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "./tsconfig.server.json"
-    },
-    {
-      "path": "./tsconfig.shared.json"
-    }
-  ]
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src",
+    "electrobun.config.ts",
+    "vite.config.ts",
+    "hutch.config.ts"
+  ],
+  "exclude": ["node_modules", "dist", "build", "../../package/dist"]
 }
