@@ -1,6 +1,6 @@
 # Waifu Screen
 
-面向 Windows 触摸副屏的桌面应用。当前已配置 A2 工程检查，窗口只显示 “Waifu Screen”，用于验证 React 挂载和 Tauri 构建。后续计划见 [开发路线](docs/plan/implementation.md)。
+面向 Windows 触摸副屏的桌面应用。当前已接入 Tailwind CSS 4 和 shadcn/ui，窗口只显示 “Waifu Screen”，用于验证 React 挂载和 Tauri 构建。后续计划见 [开发路线](docs/plan/implementation.md)。
 
 ## 开发环境
 
@@ -18,6 +18,10 @@ pnpm dev
 ```
 
 开发命令会启动 Vite 并打开普通桌面窗口。关闭该窗口或在终端按 Ctrl+C 结束。仅查看网页时单独运行 `pnpm dev:web`，访问 http://localhost:1420。两个模式共用端口，请勿同时运行。
+
+## UI 组件
+
+使用 shadcn CLI 4.24.1 的 Radix Nova 预设。组件源码位于 `src/components/ui`，全局样式由 `src/main.tsx` 引入一次。新增组件时运行 `pnpm dlx shadcn@4.24.1 add <组件名>`，确认生成的导入、样式和依赖差异后再格式化。项目通过 `@/lib/utils` 统一导出 cn。
 
 ## 提交前检查
 

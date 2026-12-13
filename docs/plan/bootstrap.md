@@ -1,6 +1,6 @@
 # 01 · 从空仓库到可安装的桌面程序
 
-[返回总计划](implementation.md) · A1 已完成本机开发和发布构建，A2 已完成本地检查，Windows CI 待远端验证，A2a 起待实施。每节单独提交，提交前检查暂存差异。
+[返回总计划](implementation.md) · A1 已完成本机开发和发布构建，A2 已完成本地检查，Windows CI 待远端验证，A2a 已通过浏览器预览与前端生产构建，A2b 起待实施。每节单独提交，提交前检查暂存差异。
 
 ## A1 初始化工程
 
@@ -36,9 +36,9 @@
 
 1. 在 A1 生成的 Vite 项目根目录执行 `pnpm add tailwindcss @tailwindcss/vite`。把 tailwindcss() 加入 Vite plugins，保留 Tauri 开发服务器、环境变量和 React 插件设置。在 src/styles/globals.css 顶部引入 `@import "tailwindcss";`，仅由 main.tsx 引入一次。
 2. 给 Vite 和前端 TS 配置一致的 `@/*` → `src/*` 映射。根 tsconfig 若仅使用项目引用，确认 CLI 也能解析别名。不要让 server 或 shared 使用前端别名。
-3. 在现有应用内运行 `pnpm dlx shadcn@latest init`，检查生成差异。使用 TSX、非 RSC、CSS 变量模式，components.json 指向上述 CSS 入口，ui 指向 @/components/ui，utils 指向 @/lib/utils。记录实际 CLI 版本，后续按该版本增量添加组件。
-4. 执行 `pnpm dlx shadcn@latest add button card radio-group label`。提交生成的组件源码、cn 工具、配置与锁文件。后续使用到 Sheet、Switch、Progress 时再添加。更新组件先对比本地差异，避免直接覆盖。
-5. 用一张预览卡片验证导入、键盘导航和生产构建。检查 CSS 仅加载一次，保留生成组件依赖的动画样式。预览仅在开发入口出现。
+3. 在现有应用内运行 `pnpm dlx shadcn@4.24.1 init -t vite --base radix --preset nova`，检查生成差异。使用 TSX、非 RSC、CSS 变量模式，components.json 指向上述 CSS 入口，ui 指向 @/components/ui，utils 指向 @/lib/utils。记录实际 CLI 版本，后续按该版本增量添加组件。
+4. 执行 `pnpm dlx shadcn@4.24.1 add button card radio-group label`。提交生成的组件源码、cn 工具、配置与锁文件。后续使用到 Sheet、Switch、Progress 时再添加。更新组件先对比本地差异，避免直接覆盖。
+5. 用一张预览卡片验证导入、键盘导航和生产构建。检查 CSS 仅加载一次，保留生成组件依赖的动画样式。临时验证完成后移除预览，不在应用中保留调试入口。
 
 ## A2b 主题先于业务 UI
 
