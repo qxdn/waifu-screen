@@ -1,4 +1,3 @@
-import { SpanKind, SpanStatusCode, trace } from "@opentelemetry/api";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import {
   BatchSpanProcessor,
@@ -40,24 +39,4 @@ export function startTracing() {
   const provider = new NodeTracerProvider({ spanProcessors });
   provider.register();
   return provider;
-}
-
-export function traceRequest<T>(
-  name: string,
-  handle: (traceId: string) => T & { success: boolean },
-) {
-  return trace
-    .getTracer("waifu-screen")
-    .startActiveSpan(name, { kind: SpanKind.SERVER }, (span) => {
-      try {
-        const result = handle(span.spanContext().traceId);
-        if (!result.success) span.setStatus({ code: SpanStatusCode.ERROR });
-        return result;
-      } catch (error) {
-        span.setStatus({ code: SpanStatusCode.ERROR });
-        throw error;
-      } finally {
-        span.end();
-      }
-    });
 }

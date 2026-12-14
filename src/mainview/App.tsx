@@ -1,23 +1,32 @@
-import { ThemePicker } from "@/components/ThemePicker";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from "react";
+import { Dialog } from "@/components/ui/dialog";
+import { Settings } from "@/components/Settings";
+import { DesktopScreen } from "@/desktop/DesktopScreen";
+import { useFullscreen } from "@/platform/FullscreenProvider";
 
 export default function App() {
+  const [open, setOpen] = useState(false);
+  const { isFullScreen, setFullScreen } = useFullscreen();
+
+  useEffect(() => {
+    function keyDown(event: KeyboardEvent) {
+      if (open || event.repeat || event.defaultPrevented) return;
+      if (event.ctrlKey && event.key === ",") {
+        event.preventDefault();
+        setOpen(true);
+      }
+      if (event.key === "Escape" && isFullScreen) void setFullScreen(false);
+    }
+    window.addEventListener("keydown", keyDown);
+    return () => window.removeEventListener("keydown", keyDown);
+  }, [open, isFullScreen, setFullScreen]);
+
   return (
-    <main className="grid min-h-dvh place-items-center p-4">
-      <Card className="w-full max-w-lg gap-5 shadow-lg shadow-foreground/5 [--card-spacing:clamp(1rem,4vw,1.5rem)]">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-xl font-bold">
-            <span aria-hidden className="h-5 w-1.5 -skew-x-12 bg-boot-mark" />
-            界面主题
-            <span className="ml-auto text-xs font-bold tracking-widest text-primary italic">
-              APPEARANCE
-            </span>
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ThemePicker />
-        </CardContent>
-      </Card>
-    </main>
+    <>
+      <DesktopScreen openSettings={() => setOpen(true)} />
+      <Dialog open={open} onOpenChange={setOpen}>
+        <Settings />
+      </Dialog>
+    </>
   );
 }

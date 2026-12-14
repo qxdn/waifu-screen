@@ -23,11 +23,14 @@ type WidgetDefinition = {
 
 ## 进程间通信
 
-桌面 RPC 暂缓接入。后续按实际业务定义共享类型、主进程处理函数和前端调用。
+src/shared/displays.ts 定义全屏请求与响应。主进程通过 fullscreenHandler 处理请求，WebView 在 platform/client.ts 中创建一次连接。
+
+- isFullScreen() 查询窗口全屏状态，setFullScreen({ enabled }) 设置全屏。成功时 data 为布尔值。
+- 窗口跨屏只在主进程处理。前端无需获取显示器列表，运行中显示器断开由系统处理。
 
 - 主进程校验参数，前端用 Zod 校验响应。传输异常由调用方捕获。
 - 成功返回 data、errorCode、errorMessage、traceId、success，错误字段为 null。失败时 data 为 null，errorCode 只校验字符串类型。非法参数返回 10001。
-- 每个请求生成独立的 OpenTelemetry span，响应中的 traceId 只校验字符串类型。接入时再配置日志和导出。
+- 每个请求生成独立的 OpenTelemetry span，响应中的 traceId 只校验字符串类型。WAIFU_TRACE=1 打印日志，OTEL_EXPORTER_OTLP_TRACES_ENDPOINT 指定导出地址。
 - 指标按 subscriptionId 分发，最后一位订阅者离开后停止采集。
 
 ### A2b 本机主题偏好

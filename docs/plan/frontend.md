@@ -68,7 +68,9 @@ src/mainview/
 
 只在多处复用同一业务样式或行为时增加包装。基础组件禁止依赖插件、平台与角色。弹层通过根节点继承主题。触摸目标建议至少 44 CSS px。普通文本对比度目标 4.5:1，切换后检查焦点、选中、禁用与错误状态。
 
-### B1 先搭桌面骨架
+### B1 三栏桌面
+
+当前 desktop/DesktopScreen.tsx 组合侧栏和 CharacterStage。desktop/Metrics.tsx 复用卡片、趋势线和容量条，数据来自 desktop/preview.ts。长按侧栏打开 components/Settings.tsx。下面的插件容器和管理器留给 C1。
 
 ```text
 DesktopScreen

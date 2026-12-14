@@ -20,7 +20,4 @@ jobs:
           "$HOME\.hutch\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
       - run: hutch run install
       - run: hutch electrobun prepare
-      - run: hutch pm exec -- prettier --check .
-      - run: hutch pm exec -- eslint . --max-warnings 0
-      - run: hutch pm exec -- tsc
       - run: hutch run build

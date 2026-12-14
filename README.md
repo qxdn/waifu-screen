@@ -1,6 +1,6 @@
 # Waifu Screen
 
-面向 Windows 触摸副屏的桌面应用。当前界面为 Plana 与 Arona 主题选择器，偏好保存在 WebView 或浏览器中。[开发路线](docs/plan/implementation.md)
+面向 Windows 触摸副屏的桌面应用。当前直接进入三栏桌面。普拉娜为本地循环视频，系统、网络和磁盘指标使用固定样本。[开发路线](docs/plan/implementation.md)
 
 ## 开发
 
@@ -23,10 +23,17 @@ hutch run dev
 
 使用 Ctrl+C 停止开发任务，打包前退出监听以释放构建锁。未生成 SDK 时可运行 `hutch electrobun prepare`。
 
+## 桌面操作
+
+- 长按任一侧栏 600 毫秒、右键单击侧栏或按 `Ctrl+,` 打开设置。主题立即生效，保存在当前 WebView 或浏览器中。
+- 拖动窗口到目标显示器，在设置中切换全屏。按 Esc 关闭设置，再按 Esc 退出全屏。Alt+F4 关闭应用。
+- 首次启动在主屏打开普通窗口。拖动结束后按窗口中心点记住屏幕。window.json 只保存 displayId 和 fullscreen，重启时在该屏恢复全屏或居中窗口。找不到原 ID 时回退到主屏窗口。
+- 浏览器预览不连接桌面 RPC，仅提供主题切换。
+
 ## 目录
 
-- src/bun/index.ts 是 Cottontail 主进程入口，默认在 (200, 200) 打开 900 × 700 的普通窗口。
+- src/bun/index.ts 是 Cottontail 主进程入口，窗口管理、显示器匹配、RPC 处理分别位于 displayWindow.ts、utils/display.ts、fullscreenHandler.ts。
 - src/mainview 是 Vite 根目录，包含 React 页面和主题。开发版检查本地 Vite 服务，发布版加载 views://mainview/index.html。
 - src/shared 保存跨端契约和校验规则。
 
-当前启动流程不启用桌面 RPC。后续接入方案见[通信契约](docs/plan/contracts.md)。
+全屏状态查询和切换使用 Electrobun RPC。设置 WAIFU_TRACE=1 可输出请求追踪，详见[通信契约](docs/plan/contracts.md)。

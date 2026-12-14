@@ -1,4 +1,6 @@
-import { BrowserWindow, Updater } from "electrobun/main";
+import { createDisplayWindow } from "./displayWindow";
+import { startTracing } from "./telemetry";
+import { Updater } from "electrobun/main";
 
 const DEV_SERVER_PORT = 5173;
 const DEV_SERVER_URL = `http://localhost:${DEV_SERVER_PORT}`;
@@ -20,18 +22,6 @@ async function getMainViewUrl(): Promise<string> {
   return "views://mainview/index.html";
 }
 
-// Create the main application window
-const url = await getMainViewUrl();
-
-new BrowserWindow({
-  title: "Waifu Screen",
-  url,
-  frame: {
-    width: 900,
-    height: 700,
-    x: 200,
-    y: 200,
-  },
-});
-
-console.log("Waifu Screen started!");
+const tracing = startTracing();
+const mainWindow = createDisplayWindow(await getMainViewUrl());
+mainWindow.on("close", () => void tracing.shutdown());

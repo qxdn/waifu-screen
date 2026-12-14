@@ -4,7 +4,7 @@
 
 ## A1 桌面工程
 
-按 [README](../../README.md) 准备 Windows 环境。hutch.config.ts 固定工具链，electrobun.config.ts 指定 Bun 入口和前端产物。首次运行 hutch electrobun prepare 生成 SDK。按 [Electrobun 开发模式](https://docs.electrobun.dev/electrobun/guides/hot-reloading/) 分开整应用重启与 Vite 热更新。开发版探测 localhost:5173，未启动时加载内置页面。发布版只加载内置页面。
+按 [README](../../README.md) 准备 Windows 环境。hutch.config.ts 固定工具链，electrobun.config.ts 指定 Cottontail 入口和前端产物。首次运行 hutch electrobun prepare 生成 SDK。按 [Electrobun 开发模式](https://docs.electrobun.dev/electrobun/guides/hot-reloading/) 分开整应用重启与 Vite 热更新。开发版探测 localhost:5173，未启动时加载内置页面。发布版只加载内置页面。
 
 ## A2 基础检查
 
@@ -33,11 +33,11 @@
 ## A3 主进程和 WebView
 
 1. 根据[通信契约](contracts.md)检查正常请求、错误参数和追踪。
-2. 打开调试心跳，确认推送持续到关闭窗口，刷新页面没有重复连接。
+2. 在设置中切换全屏，刷新页面后核对状态，按 Esc 退出全屏。
 3. 验证发布版脱离 Vite 运行。另在未安装 Bun 的机器测试安装和卸载、中文路径及退出清理。
 
 ## A4 多屏验证
 
-- 先通过窗口适配器列出显示器名称、物理位置、尺寸和缩放。用户选中后保存描述。下一次优先匹配所选屏，歧义时让用户重选。
-- 使用 Screen 返回的 bounds设置无边框窗口，避免再次乘缩放系数。开发阶段保留 Escape 退出全屏、Alt+F4 关闭。找不到目标屏时回到可见窗口。
+- 只保存 displayId 和 fullscreen。通过 Electrobun 的 display.id 匹配屏幕，ID 变化时可重新拖动窗口，全屏和窗口模式都按 display.bounds 定位。
+- 使用 Screen 返回的 bounds 定位窗口后调用 setFullScreen，避免再次乘缩放系数。开发阶段保留 Escape 退出全屏、Alt+F4 关闭。找不到目标屏时回到可见窗口。
 - 用临时测试页显示四角触摸坐标与中心点。实测主屏 150%、副屏 100%，切换主屏、热拔插及重启。确认没有越界或重复输入后再做正式 UI。
