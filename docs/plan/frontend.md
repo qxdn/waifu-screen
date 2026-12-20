@@ -4,17 +4,17 @@
 
 ## 组件树与文件位置
 
-按功能组织。下列名称是建议的文件名，随对应提交创建。纯展示的小片段先放在所属组件内，出现独立逻辑、复用或测试需求再拆出。
+页面和页面私有组件放在 pages 下。自研共享组件在 components 下各用一个同名目录，入口为 index.tsx，样式和素材就近存放。shadcn/ui 保持原有文件结构。下列名称是建议的文件名，随对应提交创建。纯展示的小片段先放在所属组件内，出现独立逻辑、复用或测试需求再拆出。
 
 ```text
 src/mainview/
   main.tsx                         注入平台实现、挂载 React
   App.tsx                          桌面入口与快捷键
-  components/ShittimLogo.tsx       可复用的什亭之匣 SVG 动画
-  startup/Startup.tsx              开机、图片加载、等待与转场
-  startup/FingerprintButton.tsx         指针与键盘操作
-  startup/startup.css              开机背景与画面裁切
-  desktop/DesktopScreen.tsx
+  components/ShittimLogo/index.tsx       可复用的什亭之匣 SVG 动画
+  pages/startup/Startup.tsx              开机、图片加载、等待与转场
+  pages/startup/FingerprintButton.tsx         指针与键盘操作
+  pages/startup/startup.css              开机背景与画面裁切
+  pages/desktop/DesktopScreen.tsx
   character/CharacterStage.tsx
   character/VideoRenderer.tsx
   character/DialogueBubble.tsx
@@ -27,7 +27,7 @@ src/mainview/
   widgets/builtin/{system,network,storage,clock}/
   platform/{desktop,client,preview}.ts
   components/ui/                   shadcn/ui 基础组件
-  components/ThemePicker.tsx       主题选择器
+  components/ThemePicker/index.tsx       主题选择器
   theme/ThemeProvider.tsx          主题状态、偏好读写与 useTheme()
   theme/theme.ts                   主题注册、类型与校验
   index.css               Tailwind 入口、语义映射和基础样式
@@ -70,7 +70,7 @@ src/mainview/
 
 ### B1 三栏桌面
 
-当前 desktop/DesktopScreen.tsx 组合侧栏和 CharacterStage。desktop/Metrics.tsx 复用卡片、趋势线和容量条，数据来自 desktop/preview.ts。长按侧栏打开 components/Settings.tsx。下面的插件容器和管理器留给 C1。
+当前 pages/desktop/DesktopScreen.tsx 组合侧栏和 CharacterStage。pages/desktop/Metrics.tsx 复用卡片、趋势线和容量条，数据来自 pages/desktop/preview.ts。长按侧栏打开 components/Settings/index.tsx。下面的插件容器和管理器留给 C1。
 
 ```text
 DesktopScreen
@@ -97,7 +97,7 @@ DesktopScreen
 
 状态只允许 boot → waiting → unlocking → desktop。图片失败显示重试，后端不可用时允许进入降级桌面。离开页面取消计时器、动画监听和异步回调。进入桌面前侧栏不可交互。
 
-startup/plana.png 和 startup/arona.png 是根据用户截图 AI 重绘的第三版预览底图。16:9 画布下普拉娜热点为 (0.6465, 0.426)，阿罗娜为 (0.378, 0.376)。宽屏下阿罗娜画布下移最多 4%。1920 × 720 时分别约为 (1241, 280) 和 (726, 269) CSS 像素。更换图片时需重新标定。将按钮和图片放在同一画布，用按钮实际边界判断命中，避免叠加系统缩放。命中半径从预览的 5% 绘制宽度开始实测。按下后滑出、取消或多指触碰不会误入桌面。
+角色视频放在 public/videos/plana.mp4。public/images/startup/plana.png 和 public/images/startup/arona.png 是根据用户截图 AI 重绘的第三版预览底图。16:9 画布下普拉娜热点为 (0.6465, 0.426)，阿罗娜为 (0.378, 0.376)。宽屏下阿罗娜画布下移最多 4%。1920 × 720 时分别约为 (1241, 280) 和 (726, 269) CSS 像素。更换图片时需重新标定。将按钮和图片放在同一画布，用按钮实际边界判断命中，避免叠加系统缩放。命中半径从预览的 5% 绘制宽度开始实测。按下后滑出、取消或多指触碰不会误入桌面。
 
 ### C1 侧栏组件
 

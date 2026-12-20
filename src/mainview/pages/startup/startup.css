@@ -1,6 +1,6 @@
 .boot {
   background:
-    url("../styles/shittim-pattern.svg") center / auto max(100dvh, 32rem),
+    url("../../styles/shittim-pattern.svg") center / auto max(100dvh, 32rem),
     linear-gradient(var(--boot-start), var(--boot-end));
 }
 /* 原稿的 16:9 画布居中铺满，图、指尖和转场共用一个坐标系。 */

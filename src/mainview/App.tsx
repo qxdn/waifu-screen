@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@/components/ui/dialog";
 import { Settings } from "@/components/Settings";
-import { DesktopScreen } from "@/desktop/DesktopScreen";
+import { DesktopScreen } from "@/pages/desktop/DesktopScreen";
 import { useFullscreen } from "@/platform/FullscreenProvider";
-import { Startup } from "@/startup/Startup";
+import { Startup } from "@/pages/startup/Startup";
 
 export default function App() {
   const [started, setStarted] = useState(false);

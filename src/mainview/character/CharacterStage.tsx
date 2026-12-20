@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
-const source = new URL("./plana.mp4", import.meta.url).href;
+const source = "/videos/plana.mp4";
 
 export function CharacterStage() {
   const [failed, setFailed] = useState(false);

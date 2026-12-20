@@ -7,8 +7,8 @@ import { FingerprintButton } from "./FingerprintButton";
 import "./startup.css";
 
 const portraits = {
-  plana: new URL("./plana.png", import.meta.url).href,
-  arona: new URL("./arona.png", import.meta.url).href,
+  plana: "/images/startup/plana.png",
+  arona: "/images/startup/arona.png",
 };
 
 export function Startup({ onEnter }: { onEnter: () => void }) {
