@@ -3,15 +3,17 @@ import { Dialog } from "@/components/ui/dialog";
 import { Settings } from "@/components/Settings";
 import { DesktopScreen } from "@/desktop/DesktopScreen";
 import { useFullscreen } from "@/platform/FullscreenProvider";
+import { Startup } from "@/startup/Startup";
 
 export default function App() {
+  const [started, setStarted] = useState(false);
   const [open, setOpen] = useState(false);
   const { isFullScreen, setFullScreen } = useFullscreen();
 
   useEffect(() => {
     function keyDown(event: KeyboardEvent) {
       if (open || event.repeat || event.defaultPrevented) return;
-      if (event.ctrlKey && event.key === ",") {
+      if (started && event.ctrlKey && event.key === ",") {
         event.preventDefault();
         setOpen(true);
       }
@@ -19,7 +21,9 @@ export default function App() {
     }
     window.addEventListener("keydown", keyDown);
     return () => window.removeEventListener("keydown", keyDown);
-  }, [open, isFullScreen, setFullScreen]);
+  }, [started, open, isFullScreen, setFullScreen]);
+
+  if (!started) return <Startup onEnter={() => setStarted(true)} />;
 
   return (
     <>

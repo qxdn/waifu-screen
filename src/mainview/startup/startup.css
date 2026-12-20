@@ -1,0 +1,53 @@
+.boot {
+  background:
+    url("../styles/shittim-pattern.svg") center / auto max(100dvh, 32rem),
+    linear-gradient(var(--boot-start), var(--boot-end));
+}
+/* 原稿的 16:9 画布居中铺满，图、指尖和转场共用一个坐标系。 */
+.finger-frame {
+  --narrow-offset: -16dvh;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: max(100vw, 177.778dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+/* 归一化指尖坐标跟随底图缩放。 */
+.finger-frame[data-character="plana"] {
+  --x: 64.65%;
+  --y: 42.6%;
+}
+.finger-frame[data-character="arona"] {
+  --x: 37.8%;
+  --y: 37.6%;
+  --narrow-offset: 12dvh;
+  translate: -50% min(-46%, -50dvh);
+}
+.finger-frame[data-ready="true"] {
+  animation: reveal-finger 0.45s ease-out;
+}
+@media (max-aspect-ratio: 1/1) {
+  .finger-frame {
+    left: calc(50% + var(--narrow-offset));
+  }
+}
+.finger-effect,
+.fingerprint-button {
+  left: var(--x);
+  top: var(--y);
+}
+.fingerprint-button {
+  -webkit-tap-highlight-color: transparent;
+}
+@keyframes reveal-finger {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finger-frame[data-ready="true"] {
+    animation: none;
+  }
+}

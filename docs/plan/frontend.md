@@ -9,12 +9,12 @@
 ```text
 src/mainview/
   main.tsx                         注入平台实现、挂载 React
-  app/App.tsx                      只选择当前屏幕
-  app/session.ts                   纯状态转换及事件
-  screens/boot/BootScreen.tsx
-  screens/auth/FingerScreen.tsx
-  screens/auth/hitTest.ts
-  screens/desktop/DesktopScreen.tsx
+  App.tsx                          桌面入口与快捷键
+  components/ShittimLogo.tsx       可复用的什亭之匣 SVG 动画
+  startup/Startup.tsx              开机、图片加载、等待与转场
+  startup/FingerprintButton.tsx         指针与键盘操作
+  startup/startup.css              开机背景与画面裁切
+  desktop/DesktopScreen.tsx
   character/CharacterStage.tsx
   character/VideoRenderer.tsx
   character/DialogueBubble.tsx
@@ -47,14 +47,14 @@ src/mainview/
 
 保留相同的字体、间距、圆角、纹理比例和触摸热区。状态警告与错误颜色保持相同含义。界面使用角色与教室贴图取色，保留文字对比度。下列颜色来自图集中的不透明像素，未计入运行时叠加的光效。
 
-- Plana 用 NP0035_spr 的 B_Coat 主色 #2D3451、B_Hair 主色 #F8E1ED 和 R_Halo 主色 #FF5C8B。常态光环 halo_normal 的亮粉区域也用于核对色相。按钮用加深的玫红，桌面参考什亭之匣启动截图，避开中央标志，从顶部到底部取近似色 #C6C3ED 和 #ECDEF3。
+- Plana 用 NP0035_spr 的 B_Coat 主色 #2D3451、B_Hair 主色 #F8E1ED 和 R_Halo 主色 #FF5C8B。常态光环 halo_normal 的亮粉区域也用于核对色相。按钮用加深的玫红，开机页参考什亭之匣启动截图，避开中央标志，从顶部到底部取近似色 #C6C3ED 和 #ECDEF3。
 - Arona 用 arona_spr 的 halo_normal_00 青色 #48EDFA 和日间教室 arona_workpage_daytime 的 Black_class_room 暗部 #23598F。取色采用按 RGB 总和分为五组后的组内通道中位数。桌面沿用相同的大三角纹理，蓝青渐变 #A1DAFA 到 #E0F9FC 为设计配色。
 - 按钮、卡片和边框是适配两套主题的设计值，未直接读取游戏 UI 控件配置。
 
 - ThemeProvider 用 useState 惰性读取偏好，通过 useLayoutEffect 在 React 提交后、浏览器绘制前同步 data-theme。需要切换主题或读取角色 ID 时，从 `@/theme/ThemeProvider` 导入 `useTheme()`，通过 `{ theme, setTheme }` 读取和切换主题。切换时自动保存。纯样式组件直接使用语义颜色。
 - 添加角色时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 index.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。
 - 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，index.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
-- 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。角色视频和认证素材保留原色，切换主题不替换角色。特殊动画可单独写 CSS。
+- 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。指尖等待画面随主题选择角色，桌面视频保持不变。特殊动画可单独写 CSS。
 - ThemeProvider 初始化时读取偏好，通过 useLayoutEffect 在绘制前设置根节点的 data-theme。组件使用 CSS 变量响应切换。
 - 长按侧栏 → 管理面板 → 外观 → 选择带名字和色样的单选项。立即应用并独立保存。选中状态有对勾及文字，避免只凭颜色判断。面板保留插件编辑入口，不增加固定按钮。
 
@@ -90,14 +90,14 @@ DesktopScreen
 
 | 组件 | 输入与输出 | 约束 |
 | --- | --- | --- |
-| App | session 状态和启动事件 | 不解析协议、不采样、不管理动画帧 |
-| BootScreen | 素材就绪和动画完成后发 ready | 淡紫几何背景、粉色 S 和圆环。动画时长与加载成功分开判断 |
-| FingerScreen | 图片、归一化热点、onConfirm | 支持 pointer 与键盘。只触发一次，转场中屏蔽重复输入 |
-| hitTest | 容器矩形、素材尺寸、指针坐标 | 纯函数，与 UI 和 Electrobun 解耦 |
+| App | 启动完成后挂载桌面 | 不解析协议、不采样、不管理动画帧 |
+| ShittimLogo | className、loop、onFinish | 入场结束回调一次。加载时可开启呼吸循环，由父组件控制显示时长。启动页自行等待图片就绪。 |
+| FingerEffect | active、onFinish | Canvas 与按钮共用热点。待机绘制白框和十字光点，确认时播放 820 ms 动画。减少动态效果模式直接进入桌面。 |
+| FingerprintButton | onConfirm | 支持 pointer 与键盘。只触发一次，转场中屏蔽重复输入 |
 
 状态只允许 boot → waiting → unlocking → desktop。图片失败显示重试，后端不可用时允许进入降级桌面。离开页面取消计时器、动画监听和异步回调。进入桌面前侧栏不可交互。
 
-以无播放器控件的 16:9 裁切素材为基准，热点初值 (0.68563, 0.39138)。居中 cover 时比例取 max(容器宽/图宽, 容器高/图高)，按实际绘制尺寸加上居中偏移。1920 × 720 对应约 (1316, 243) CSS 像素。素材换裁切时重新标定。用容器相对坐标判断，避免叠加系统缩放。命中半径从预览的 5% 绘制宽度开始实测。按下后滑出、取消或多指触碰不会误入桌面。
+startup/plana.png 和 startup/arona.png 是根据用户截图 AI 重绘的第三版预览底图。16:9 画布下普拉娜热点为 (0.6465, 0.426)，阿罗娜为 (0.378, 0.376)。宽屏下阿罗娜画布下移最多 4%。1920 × 720 时分别约为 (1241, 280) 和 (726, 269) CSS 像素。更换图片时需重新标定。将按钮和图片放在同一画布，用按钮实际边界判断命中，避免叠加系统缩放。命中半径从预览的 5% 绘制宽度开始实测。按下后滑出、取消或多指触碰不会误入桌面。
 
 ### C1 侧栏组件
 

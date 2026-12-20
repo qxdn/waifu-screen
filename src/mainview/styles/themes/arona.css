@@ -10,6 +10,8 @@
   --border: #c5ddec;
   --input: #60839a;
   --ring: #0076aa;
+  --boot-start: var(--background);
+  --boot-end: var(--background-end);
   --boot-mark: #48edfa;
   --chart-1: #007ab8;
   --chart-2: #00818c;
