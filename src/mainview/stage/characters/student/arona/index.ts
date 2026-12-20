@@ -1,0 +1,15 @@
+import type { CharacterConfig } from "../../../types";
+import { studentModel } from "../shared";
+import { events } from "./events";
+
+/** 阿罗娜的模型资源、半身取景和交互事件。 */
+export const arona: CharacterConfig = {
+  id: "arona",
+  name: "阿罗娜",
+  model: {
+    ...studentModel,
+    base: "/models/arona/arona_spr",
+    transform: { anchorX: 0.5, scale: 1.3, offsetY: -1140 },
+  },
+  events,
+};

@@ -5,9 +5,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { StagePicker } from "@/stage/StagePicker";
 import { ThemePicker } from "@/components/ThemePicker";
 import { useFullscreen } from "@/platform/FullscreenProvider";
 
+/** 提供界面主题、舞台角色、场景和全屏设置。切换主题会保留舞台选择。 */
 export function Settings() {
   const { isFullScreen, loading, error, refresh, setFullScreen } =
     useFullscreen();
@@ -20,6 +22,7 @@ export function Settings() {
         <DialogTitle className="text-lg font-bold">桌面设置</DialogTitle>
       </DialogHeader>
       <ThemePicker />
+      <StagePicker />
       {isFullScreen !== undefined && (
         <Button
           className="min-h-11 w-full"

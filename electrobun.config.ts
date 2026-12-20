@@ -11,13 +11,7 @@ export default {
     cottontail: {
       entrypoint: "src/bun/index.ts",
     },
-    // Vite builds to dist/, we copy from there
-    copy: {
-      "dist/index.html": "views/mainview/index.html",
-      "dist/assets": "views/mainview/assets",
-      "dist/images": "views/mainview/images",
-      "dist/videos": "views/mainview/videos",
-    },
+    copy: { dist: "views/mainview" },
     // Ignore Vite output in watch mode — HMR handles view rebuilds separately
     watchIgnore: ["dist/**"],
     mac: {

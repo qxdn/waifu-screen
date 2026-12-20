@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 90" fill="none">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      .plane { animation: sail 1.65s ease-in-out infinite; }
+      .trail { animation: follow 1.18s linear infinite; }
+    }
+    @keyframes sail {
+      0%, 100% { transform: translate(-1px, 3px); }
+      50% { transform: translate(2px, -4px); }
+    }
+    @keyframes follow { to { stroke-dashoffset: -30; } }
+  </style>
+  <g>
+    <path class="trail" d="M5 70C23 66 65 60 53 42C43 29 27 50 42 57Q64 66 88 41" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6" opacity=".9"/>
+    <path d="m24 30 2.4 6.6 6.6 2.4-6.6 2.4L24 48l-2.4-6.6L15 39l6.6-2.4Z" fill="#7ef4ff"/>
+    <path d="m106 55 2.8 8.2L117 66l-8.2 2.8L106 77l-2.8-8.2L95 66l8.2-2.8Z" fill="#fff"/>
+    <path d="m124 44 1.6 4.4L130 50l-4.4 1.6L124 56l-1.6-4.4L118 50l4.4-1.6Z" fill="#93eeff"/>
+  </g>
+  <g class="plane">
+    <path d="m79 31 7 24 10-16 39-31Z" fill="#26a9e0" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M58 20 135 8 80 32Z" fill="white" stroke="white" stroke-linejoin="round" stroke-width="2.5"/>
+    <path d="M88 38 135 8 107 52Z" fill="white" stroke="white" stroke-linejoin="round" stroke-width="2.5"/>
+    <path d="m132 10-44 28-1.5 15.5L80 32Z" fill="#8fe8ff"/>
+    <path d="m88 38-2 17 10-11Z" fill="#2e9aca"/>
+  </g>
+</svg>

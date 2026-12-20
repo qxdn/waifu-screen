@@ -10,3 +10,5 @@ dist/
 build/
 artifacts/
 *.tsbuildinfo
+
+.cottontail-compile-cache

@@ -1,9 +1,10 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { CharacterStage } from "@/character/CharacterStage";
+import { Stage } from "@/stage/Stage";
 import { SystemOverview, NetworkSpeed, DiskUsage } from "./Metrics";
 import { preview } from "./preview";
 import "./desktop.css";
 
+/** 在侧栏处理长按和右键手势，避免与舞台触摸冲突。 */
 function Rail({
   children,
   openSettings,
@@ -12,6 +13,8 @@ function Rail({
   openSettings: () => void;
 }) {
   const press = useRef<{ x: number; y: number; timer: number }>();
+
+  /** 滑动、松开或卸载时取消尚未触发的长按。 */
   function cancel() {
     window.clearTimeout(press.current?.timer);
     press.current = undefined;
@@ -51,13 +54,14 @@ function Rail({
   );
 }
 
+/** 在两侧信息栏之间挂载角色舞台。长按或右键单击侧栏时调用 `openSettings`。 */
 export function DesktopScreen({ openSettings }: { openSettings: () => void }) {
   return (
     <main className="desktop">
       <Rail openSettings={openSettings}>
         <SystemOverview {...preview.system} />
       </Rail>
-      <CharacterStage />
+      <Stage />
       <Rail openSettings={openSettings}>
         <NetworkSpeed {...preview.network} />
         <DiskUsage drives={preview.drives} />
