@@ -25,6 +25,16 @@ export interface SpineMotion {
   loop?: boolean;
 }
 
+/** 单个表情的 Spine 播放配置。 */
+export interface SpineExpression {
+  /** 骨骼中的原始动画名，保留资源中的前导零。 */
+  clip: string;
+  /** 供调用方选择表情时参考的画面描述。 */
+  description: string;
+  /** 默认允许自动眨眼。闭眼或特殊眼型可设为 false。 */
+  autoBlink?: boolean;
+}
+
 /** 角色模型及其在舞台上的取景和动画映射。 */
 export interface SpineCharacter<
   Extra extends string = never,
@@ -33,8 +43,8 @@ export interface SpineCharacter<
   transform: { anchorX: number; scale: number; offsetY: number };
   /** 可选的动作映射。配置 idle 后自动待机，配置 blink 后自动眨眼。 */
   motions?: Record<string, SpineMotion[]>;
-  /** 表情名到动画名的映射。配置 default 后在加载时应用。 */
-  expressions?: Record<string, string>;
+  /** 按语义名称注册表情。配置 default 后在加载时应用。 */
+  expressions?: Record<string, SpineExpression>;
   /** 表情使用的轨道，默认使用轨道 1。 */
   expressionTrack?: number;
   /** 跟随目标的骨骼及在模型坐标中的最大偏移量。 */

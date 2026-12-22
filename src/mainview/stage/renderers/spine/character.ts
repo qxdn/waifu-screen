@@ -2,7 +2,7 @@ import { MathUtils, type Bone } from "@esotericsoftware/spine-webgl";
 import type { CharacterController, ExpressionOptions } from "../../types";
 import { createHitTest } from "./hitTest";
 import type { Layer } from "./loader";
-import type { SpineCharacter } from "./types";
+import type { SpineCharacter, SpineExpression } from "./types";
 
 /** 绘制与交互共用的视口，宽高以 CSS 像素计。 */
 export interface Viewport {
@@ -80,6 +80,14 @@ export function createCharacter<Extra extends string>(
     for (const eye of eyes) moveEye(eye);
   }
 
+  // 只注册当前骨骼可播放的表情，列表和播放请求共用这份映射。
+  const expressions = new Map<string, SpineExpression>();
+  for (const [name, definition] of Object.entries(model.expressions ?? {})) {
+    if (/^\d+$/.test(name) || !skeleton.data.findAnimation(definition.clip))
+      continue;
+    expressions.set(name, definition);
+  }
+
   // 按骨骼时间记录各轨道的结束时刻，同一轨道再次播放时更新期限。
   const deadlines = new Map<number, number>();
   const idle = model.motions?.idle ?? [];
@@ -88,12 +96,16 @@ export function createCharacter<Extra extends string>(
   const blinkDelay = () => 3 + Math.random() * 2;
   let blinkAt = blink?.length ? skeleton.time + blinkDelay() : Infinity;
   let expression:
-    { clip: string; options: ExpressionOptions; until: number } | undefined;
+    | { definition: SpineExpression; options: ExpressionOptions; until: number }
+    | undefined;
 
   /** 仅恢复被占用的轨道，其他轨道的播放进度保持不变。 */
   function restoreTrack(track: number) {
     if (track === expressionTrack && expression) {
-      layer.play(track, expression.clip, { loop: true, ...expression.options });
+      layer.play(track, expression.definition.clip, {
+        loop: true,
+        ...expression.options,
+      });
       return;
     }
     const clip = idle.find((motion) => motion.track === track);
@@ -105,6 +117,10 @@ export function createCharacter<Extra extends string>(
     /** 按秒推进角色动画和交互。 */
     update(dt: number): void;
   } = {
+    expressions: Array.from(expressions, ([name, { description }]) => ({
+      name,
+      description,
+    })),
     /** 校验整组动画后再播放，避免只启动部分轨道。 */
     playMotion(name, options = {}) {
       const clips = model.motions?.[name];
@@ -124,13 +140,30 @@ export function createCharacter<Extra extends string>(
       }
       return true;
     },
+    /** 后续动作可能已接管部分轨道，只恢复仍在播放指定动作的轨道。 */
+    stopMotion(name) {
+      const clips = model.motions?.[name];
+      if (!Array.isArray(clips)) return;
+      for (const { track, name: animation } of clips) {
+        if (state.getCurrent(track)?.animation?.name !== animation) continue;
+        deadlines.delete(track);
+        restoreTrack(track);
+      }
+    },
     /** 当前动作占用表情轨道时，暂存目标表情。 */
     setExpression(name, options = {}) {
-      const clip = model.expressions?.[name];
-      if (typeof clip !== "string" || !skeleton.data.findAnimation(clip))
-        return false;
+      const definition = expressions.get(name);
+      if (!definition) return false;
       const until = skeleton.time + (options.duration ?? Infinity);
-      expression = { clip, options, until };
+      expression = { definition, options, until };
+      // 眨眼的末帧会强制睁眼。切到闭眼表情时仅中止眨眼，保留同轨的摸头动作。
+      if (blink && definition.autoBlink === false) {
+        for (const { track, name } of blink) {
+          if (state.getCurrent(track)?.animation?.name !== name) continue;
+          deadlines.delete(track);
+          state.setEmptyAnimation(track, 0);
+        }
+      }
       if (!deadlines.has(expressionTrack)) restoreTrack(expressionTrack);
       return true;
     },
@@ -151,7 +184,8 @@ export function createCharacter<Extra extends string>(
         restoreTrack(track);
       }
       if (now >= blinkAt && !blink?.some(({ track }) => deadlines.has(track))) {
-        controller.playMotion("blink");
+        if (expression?.definition.autoBlink !== false)
+          controller.playMotion("blink");
         blinkAt = now + blinkDelay();
       }
       layer.update(dt);

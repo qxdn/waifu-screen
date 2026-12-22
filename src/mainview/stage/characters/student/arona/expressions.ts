@@ -1,0 +1,63 @@
+import type { SpineExpression } from "../../../renderers/spine/types";
+
+/** 阿罗娜的表情名称、画面描述和 Spine 播放配置。 */
+export const expressions = {
+  default: { clip: "00", description: "自然微笑" },
+  neutral: { clip: "01", description: "平静地微笑，与默认表情相同" },
+  puzzled: { clip: "02", description: "张嘴露出疑惑的神情" },
+  smile: { clip: "03", description: "闭眼微笑", autoBlink: false },
+  surprised: { clip: "04", description: "惊慌地张嘴，脸颊冒汗" },
+  angry: { clip: "05", description: "生气地撇嘴，光环变成锯齿形" },
+  teary: { clip: "06", description: "气得眼里含泪，脸颊泛红" },
+  alarmed: { clip: "07", description: "脸色一沉，紧张地咬紧牙关" },
+  shocked: { clip: "08", description: "脸上笼罩阴影，惊得张开嘴" },
+  darkSmile: { clip: "09", description: "脸上笼罩阴影，露出微笑" },
+  sigh: { clip: "10", description: "闭上眼睛叹气", autoBlink: false },
+  love: {
+    clip: "11",
+    description: "甜甜地闭眼笑，光环变成爱心",
+    autoBlink: false,
+  },
+  laughing: {
+    clip: "12",
+    description: "眯起眼睛大笑，光环变绿",
+    autoBlink: false,
+  },
+  smug: { clip: "13", description: "眯成一字眼，得意地微笑", autoBlink: false },
+  annoyed: { clip: "14", description: "半睁着眼睛，不满地嘟嘴" },
+  nervous: { clip: "15", description: "紧张地咬紧牙关，脸颊冒汗" },
+  flustered: { clip: "16", description: "脸颊泛红，慌张地张开嘴" },
+  dizzy: { clip: "17", description: "眼里含泪，瞳孔变成漩涡" },
+  crying: { clip: "18", description: "委屈地闭眼哭泣", autoBlink: false },
+  uneasy: { clip: "19", description: "脸色发暗，紧张得直冒汗" },
+  happy: { clip: "20", description: "开心地张嘴笑" },
+  craving: { clip: "21", description: "眼冒星星，馋得流口水，光环变成爱心" },
+  pouting: { clip: "22", description: "眼冒星星，撇着嘴" },
+  drooling: { clip: "23", description: "闭着眼睛流口水", autoBlink: false },
+  yawning: {
+    clip: "24",
+    description: "闭眼张嘴，像在打哈欠",
+    autoBlink: false,
+  },
+  excited: { clip: "25", description: "眼冒星星，惊喜地张开嘴" },
+  sleepy: { clip: "26", description: "半睁着眼睛，睡眼惺忪" },
+  gloomy: { clip: "27", description: "脸上笼罩阴影，半睁着眼睛" },
+  stunned: {
+    clip: "28",
+    description: "惊得眼睛一片空白，脸颊冒汗",
+    autoBlink: false,
+  },
+  dizzyTears: { clip: "29", description: "圈圈眼，眼里含泪", autoBlink: false },
+  dizzySweat: {
+    clip: "30",
+    description: "圈圈眼，慌张地冒汗",
+    autoBlink: false,
+  },
+  slightSmile: { clip: "31", description: "微微张嘴，露出笑容" },
+  cheerful: {
+    clip: "32",
+    description: "闭着眼睛，轻快地张嘴笑",
+    autoBlink: false,
+  },
+  closed: { clip: "99", description: "安静地闭上眼睛", autoBlink: false },
+} satisfies Record<string, SpineExpression>;

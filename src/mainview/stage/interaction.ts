@@ -106,10 +106,8 @@ export function bindInteraction<Extra extends string>(
     event: Exclude<keyof CharacterEvents<Extra>, "onWelcome">,
     area: Area,
   ) {
-    return (
-      events?.[event]?.(area, context(event === "onPress" ? 40 : 30, 4)) ===
-      true
-    );
+    // 摸头和轻点同级，新的手势可以立即替换上一句对白。
+    return events?.[event]?.(area, context(30, 4)) === true;
   }
 
   /** 每次按下只结算一次，释放捕获引发的后续事件不会再次触发回调。 */

@@ -14,6 +14,12 @@ export interface MotionOptions {
   fadeDuration?: number;
 }
 
+/** 当前角色可用的表情，调用方只需要语义名称和画面描述。 */
+export interface ExpressionInfo {
+  readonly name: string;
+  readonly description: string;
+}
+
 /** 表情可控制持续时间、权重和过渡时间。 */
 export type ExpressionOptions = Pick<
   MotionOptions,
@@ -50,9 +56,13 @@ export interface CharacterEvents<Extra extends string = never> {
 
 /** 向交互层提供角色能力，具体的骨骼与轨道由渲染器管理。 */
 export interface CharacterController<Extra extends string = never> {
+  /** 加载后实际可播放的表情。模型没有表情时返回空列表。 */
+  readonly expressions: readonly ExpressionInfo[];
   /** 按角色配置中的动作名启动对应轨道。返回值表示是否接受播放请求。 */
   playMotion(name: string, options?: MotionOptions): boolean;
-  /** 设置目标表情，模型不支持或名称无效时返回 false。动作占用表情轨道时暂缓显示。 */
+  /** 仅结束指定动作仍在占用的轨道，恢复其原有状态。 */
+  stopMotion?(name: string): void;
+  /** 按语义名称切换表情，名称不在列表中时返回 false。动作占用表情轨道时暂缓显示。 */
   setExpression(name: string, options?: ExpressionOptions): boolean;
   /** 看向画布内的目标点，坐标单位为 CSS 像素。不传坐标时回正。 */
   lookAt?(...target: [x: number, y: number] | []): void;

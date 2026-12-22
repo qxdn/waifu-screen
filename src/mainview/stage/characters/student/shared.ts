@@ -1,9 +1,9 @@
 import type { SpineCharacter } from "../../renderers/spine/types";
-import type { CharacterEvents } from "../../types";
+import type { CharacterController, CharacterEvents } from "../../types";
 
-// 这两套模型没有单独的头、脸碰撞框，先限定可点击的衣物、头发和身体轮廓。
+// 按插槽名中的部件匹配，兼容 B_R_Hair、R_B_Hair 等不同前缀。头饰和光环单独映射。
 const bodyParts =
-  /^(B_Head|Head_01|Head_Hair|F_Hair|[LR]_Hair|[LR]_Arm|[LR]_Coat|Torso|B_Torso|T_[LR]_Ribbon)/;
+  /(?:^|_)(Head|Hair|Hairband|Ear|Neck|Arm|Coat|Torso|Skirt|Ribbon|Ribborn)(?:_|$)/;
 
 /** 普拉娜和阿罗娜共用的骨骼约定。其他 Spine 模型可独立配置。 */
 export const studentModel = {
@@ -17,7 +17,6 @@ export const studentModel = {
       { name: "Pat_01_A", track: 2, loop: true },
     ],
   },
-  expressions: { default: "00" },
   expressionTrack: 1,
   eyes: { bones: ["L_Eye_01", "R_Eye_01"], maxX: 5, maxY: 4 },
   /** 按头部骨骼的实时位置区分头、脸和身体。 */
@@ -36,18 +35,55 @@ export const studentModel = {
   },
 } satisfies Partial<SpineCharacter>;
 
-/** 按下头部即触发定时摸头，松开或取消不影响动作时长。 */
-export function createPatEvents(line: string) {
+/** 两名学生共用点触规则。轮播进度跟随当前角色实例，切换背景时保留。 */
+export function createStudentEvents(lines: {
+  welcome: string;
+  head: string;
+  face: string;
+  halo: string;
+  body: readonly [string, ...string[]];
+}): CharacterEvents<"halo"> {
+  const progress = new WeakMap<
+    CharacterController<"halo">,
+    { expression: number; body: number }
+  >();
+
   return {
-    onPress(area, { character, say }) {
-      switch (area) {
-        case "head":
-          character.playMotion("pat", { duration: 1.5, fadeDuration: 0.12 });
-          say(line);
-          return true;
-        default:
-          return false;
-      }
+    onWelcome({ say }) {
+      say(lines.welcome);
     },
-  } satisfies CharacterEvents<string>;
+    onPress(area, { character, say }) {
+      if (area !== "head") return false;
+      character.playMotion("pat", { duration: 1.5, fadeDuration: 0.12 });
+      say(lines.head);
+      return true;
+    },
+    onTap(area, { character, say }) {
+      if (area === "head") return;
+      const { expressions } = character;
+      let next = progress.get(character);
+      if (!next) {
+        // 默认和中性表情很接近，首击从第一个明显的表情开始。
+        const first = expressions.findIndex(
+          ({ name }) => name !== "default" && name !== "neutral",
+        );
+        next = { expression: Math.max(0, first), body: 0 };
+        progress.set(character, next);
+      }
+      const expression = expressions[next.expression];
+      if (expression) {
+        character.setExpression(expression.name, {
+          duration: 4,
+          fadeDuration: 0.12,
+        });
+        next.expression = (next.expression + 1) % expressions.length;
+      }
+      // 摸头占用表情轨道，结束时直接切到刚选中的表情。
+      character.stopMotion?.("pat");
+      if (area === "body") {
+        say(lines.body[next.body]);
+        next.body = (next.body + 1) % lines.body.length;
+      } else say(lines[area]);
+    },
+  };
 }

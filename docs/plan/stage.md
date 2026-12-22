@@ -4,7 +4,7 @@
 
 **E1 已在独立工作树接入，真实触摸副屏及与 Widget 的联合验收待完成。** 中央舞台已改为实时渲染，保留三栏、启动画面、指尖认证和主题系统。模型加载失败时显示错误和重试入口，已移除视频及其回退逻辑。见[验收记录](#14-当前证据)。
 
-首期仅接入 Spine，支持普拉娜、阿罗娜、日夜教室、动作、默认表情、视线、触摸与本地对白。图片背景、场景专属待机、Live2D、3D、AI 和语音分期接入。首期不安装后续引擎，也不创建空实现。
+首期仅接入 Spine，支持普拉娜、阿罗娜、日夜教室、动作、表情切换、视线、触摸与本地对白。图片背景、场景专属待机、Live2D、3D、AI 和语音分期接入。首期不安装后续引擎，也不创建空实现。
 
 ## 1. 默认效果与验证基线
 
@@ -75,12 +75,14 @@ src/mainview/
 │   ├── characters/
 │   │   ├── index.ts            # 角色注册表
 │   │   └── student/
-│   │       ├── shared.ts       # 两名角色共用的模型、动作、命中和摸头逻辑
+│   │       ├── shared.ts       # 两名角色共用的模型、命中、摸头和表情轮播
 │   │       ├── plana/
 │   │       │   ├── index.ts    # 普拉娜的模型资源、构图与光环映射
+│   │       │   ├── expressions.ts  # 普拉娜的表情映射和描述
 │   │       │   └── events.ts   # 普拉娜的交互和台词
 │   │       └── arona/
-│   │           ├── index.ts    # 阿罗娜的模型资源与构图
+│   │           ├── index.ts    # 阿罗娜的模型资源、构图与光环映射
+│   │           ├── expressions.ts  # 阿罗娜的表情映射和描述
 │   │           └── events.ts   # 阿罗娜的交互和台词
 │   ├── scenes/
 │   │   ├── index.ts
@@ -155,7 +157,7 @@ src/mainview/
 
 ## 6. 角色注册与舞台偏好
 
-[角色注册表](../../src/mainview/stage/characters/index.ts)和[场景注册表](../../src/mainview/stage/scenes/index.ts)定义设置项和显示顺序。普拉娜和阿罗娜共用 [student/shared.ts](../../src/mainview/stage/characters/student/shared.ts) 中的 `studentModel` 和 `createPatEvents`。每个角色在自己的 `index.ts` 配置资源、构图和专属部位，在 `events.ts` 编写交互和台词。加载成功后交互层调用一次 `events.onWelcome`。可参考[普拉娜的光环映射](../../src/mainview/stage/characters/student/plana/index.ts)和[点击反馈](../../src/mainview/stage/characters/student/plana/events.ts)。
+[角色注册表](../../src/mainview/stage/characters/index.ts)和[场景注册表](../../src/mainview/stage/scenes/index.ts)定义设置项和显示顺序。普拉娜和阿罗娜共用 [student/shared.ts](../../src/mainview/stage/characters/student/shared.ts) 中的 `studentModel` 和 `createStudentEvents`。每个角色在自己的 `index.ts` 配置资源、构图和专属部位，在 `events.ts` 配置各部位的台词。加载成功后交互层调用一次 `events.onWelcome`。可参考[普拉娜的光环映射](../../src/mainview/stage/characters/student/plana/index.ts)和[点击反馈](../../src/mainview/stage/characters/student/plana/events.ts)。
 
 [StageProvider](../../src/mainview/stage/StageProvider.tsx) 仅保存 `StageConfig` 中的 `sceneId` 和 `characterId`。启动和切换时由[配置模块](../../src/mainview/stage/config.ts)解析为 `StageSelection`。舞台和设置面板通过 `useStage()` 读取同一份 `current`。UI 主题独立保存和切换。
 
@@ -184,7 +186,8 @@ const guest: CharacterConfig = {
 | 可选字段 | 用法 |
 | --- | --- |
 | `motions` | `idle` 启动待机，`blink` 启用自动眨眼。每条动画自行指定轨道。临时动作到期后只恢复占用的轨道。 |
-| `expressions`、`expressionTrack` | 有 `default` 才自动播放默认表情。表情轨道默认为 1，可按模型改动。没有表情映射时 `setExpression` 返回 `false`。 |
+| `expressions` | 在角色的 `expressions.ts` 中按语义名称声明。每项的 `clip` 是骨骼中的动画原名，`description` 描述画面。闭眼或特殊眼型可设置 `autoBlink: false`，切换到该表情时会中止自动眨眼。 |
+| `expressionTrack` | 默认使用轨道 1。配置 `default` 后会在加载完成和临时表情到期时播放默认表情。 |
 | `eyes` | `bones` 填写跟随目标移动的骨骼名，`maxX`、`maxY` 限制其在模型坐标中的位移。没有可用骨骼时不启用视线跟随。 |
 | `hitAreas` | 用插槽名映射到部位，例如 `{ fringe: "head", jacket: "body" }`。按配置顺序检测碰撞框、图片或网格的轮廓。 |
 | `createHitTest` | 复杂模型可在加载时缓存骨骼和插槽。显式映射未命中时才调用返回的判定函数，参数为模型坐标。参考[两名学生的共用配置](../../src/mainview/stage/characters/student/shared.ts)。 |
@@ -218,6 +221,18 @@ scene.playMotion?.("idle")
 ```
 
 动作与表情分别保留 `playMotion` 和 `setExpression`。引擎负责将请求映射到 Spine 轨道、Cubism Motion / Expression 或 3D 动画与表情系统。首期不增加 `setMouthOpen`。实时口型在语音阶段单独设计，不能用反复重启动作代替连续参数控制。
+
+### 按名称选择表情
+
+加载完成后，从 `stage.character.expressions` 读取当前角色可用的 `{ name, description }` 列表。切换角色后重新读取。[普拉娜](../../src/mainview/stage/characters/student/plana/expressions.ts) 提供 22 个名称，包括 `shy`。[阿罗娜](../../src/mainview/stage/characters/student/arona/expressions.ts) 提供 34 个名称，包括 `crying`。两人都支持 `love`，画面和描述由各自的配置决定。
+
+```ts
+const character = stage.character
+character.setExpression("love", { duration: 2 })
+character.setExpression("default")
+```
+
+调用方只传语义名称。数字编号或当前角色不支持的名称会返回 `false`，保留原表情。Spine 在加载时核对动画，缺少可选动画时跳过该项，缺少已配置的默认动画时报告加载错误。没有可用表情的模型返回空列表。其他引擎可自行映射原生表情资源，沿用同一控制接口。
 
 ### 视线和命中
 
@@ -263,7 +278,7 @@ scene.playMotion?.("idle")
 
 `layer.play()` 统一返回播放时长。指定 `duration` 时优先使用该值，单次动画按原时长与播放倍速换算，循环动画持续到被替换。场景和角色分别管理到期后的恢复行为。
 
-摸头时，`onPress` 同时启动主、辅助轨道，保持姿势 1.5 秒。期间暂停眨眼，到期后恢复当前有效表情和正常眨眼。再次按下头部时重新计时。两名角色都不为摸头注册 `onRelease` 或 `onCancel`。
+摸头时，`onPress` 同时启动主、辅助轨道，保持姿势 1.5 秒。期间暂停眨眼，到期后恢复当前有效表情和正常眨眼。再次按下头部时重新计时。摸头期间轻点其他部位，先设置新表情，再用 `stopMotion?.("pat")` 提前结束摸头。只恢复仍由摸头占用的轨道。
 
 ## 9. 本地交互与对白
 
@@ -278,14 +293,16 @@ scene.playMotion?.("idle")
 | 进入桌面 | 基础待机和欢迎语 |
 | 无操作 | 自然呼吸、眨眼 |
 | 鼠标移动 | 眼睛轻微跟随 |
-| 按下头部 | 触发 1.5 秒摸头动作和角色对白，长按不延长动作 |
+| 按下头部或头顶蝴蝶结 | 触发 1.5 秒摸头动作和角色对白，长按不延长动作 |
 | 松开头部 | 摸头动作按原定时间结束 |
-| 点击脸部 | 显示脸部点击台词，保持默认表情 |
-| 点击普拉娜的光环 | 显示专属台词，保持默认表情 |
-| 点击身体 | 显示本地台词 |
+| 点击脸部 | 切换到下一个表情，显示脸部台词 |
+| 点击光环 | 两人都切换到下一个表情，显示各自的光环台词 |
+| 点击身体和衣物 | 切换到下一个表情，按顺序循环身体台词 |
 | 点击背景 | 半身模式下不触发角色反馈 |
-| 连续点击 | 更新对白，重置隐藏时间 |
+| 连续点击 | 立即替换上次点触反馈，重新计时 |
 | 指针取消、丢失捕获 | 清理按压状态，不打断已触发的摸头动作 |
+
+脸、光环和身体共用当前角色实例的表情进度。首击从 `puzzled` 开始，按可用表情列表循环，包括回绕后的 `default` 和 `neutral`。4 秒后恢复默认表情，下一次点击接着上次的顺序。摸头不推进表情进度。
 
 角色交互只监听中央区域。两侧长按、拖动、编辑和切换插件不触发角色反馈。
 
@@ -297,8 +314,7 @@ scene.playMotion?.("idle")
 | --- | --- | --- |
 | 随机闲聊 | 10 | 4 秒 |
 | 欢迎语 | 20 | 5 秒 |
-| 点击反馈 | 30 | 4 秒 |
-| 摸头反馈 | 40 | 4 秒 |
+| 点击与摸头反馈 | 30 | 4 秒 |
 | AI 回复（后续） | 100 | 根据内容确定 |
 
 高优先级消息可以覆盖低优先级消息，同级允许更新。替换消息时清理旧定时器，过期后自动隐藏，卸载时清理。
