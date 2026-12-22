@@ -1,55 +1,61 @@
-import { Check, RotateCcw } from "lucide-react";
+import { Check, Palette, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { defaultTheme, isTheme, themes } from "@/theme/theme";
-import { useTheme } from "@/theme/ThemeProvider";
+import { useTheme } from "@/stores/useTheme";
 
+/** 切换及恢复主题立即生效，不改变当前角色和场景。 */
 export function ThemePicker() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="grid gap-4">
+    <section className="grid min-w-0 gap-2">
+      <div className="flex items-center justify-between">
+        <h3 className="settings-heading">
+          <Palette className="size-5 text-primary" aria-hidden />
+          界面主题
+        </h3>
+        <Button
+          variant="ghost"
+          className="-my-2 min-h-11 text-primary"
+          onClick={() => setTheme(defaultTheme)}
+        >
+          <RotateCcw aria-hidden />
+          恢复默认
+        </Button>
+      </div>
       <RadioGroup
         aria-label="界面主题"
         value={theme}
         onValueChange={(value) => {
           if (isTheme(value)) setTheme(value);
         }}
-        className="gap-3"
+        className="grid-cols-2 gap-3"
       >
         {themes.map(({ id, name, english }) => (
           <Label
             key={id}
-            htmlFor={id}
-            className="flex min-h-16 cursor-pointer gap-3 rounded-xl border px-4 hover:bg-muted has-[[aria-checked=true]]:border-primary has-[[aria-checked=true]]:bg-accent"
+            className="settings-choice theme-choice gap-1"
+            data-theme={id}
           >
-            <RadioGroupItem id={id} value={id} />
-            <span data-theme={id} className="flex -space-x-1" aria-hidden>
-              <span className="size-5 rounded-full bg-primary" />
-              <span className="size-5 rounded-full bg-boot-mark" />
+            <RadioGroupItem value={id} className="sr-only absolute" />
+            <span className="flex -space-x-2" aria-hidden>
+              <span className="size-6 rounded-full bg-primary ring-2 ring-white" />
+              <span className="size-6 rounded-full bg-boot-mark ring-2 ring-white" />
             </span>
-            <span className="font-semibold">{name}</span>
-            <span className="text-muted-foreground">{english}</span>
-            {theme === id && (
-              <span
-                aria-hidden
-                className="ml-auto flex items-center gap-1 text-xs text-primary"
-              >
-                <Check className="size-4" />
-                已选
+            <span className="grid gap-1 text-base leading-tight font-bold text-foreground">
+              {name}
+              <span className="text-xs font-semibold tracking-wider text-primary uppercase [@media(max-height:460px)]:hidden">
+                {english}
               </span>
+            </span>
+            {theme === id && (
+              <Check aria-hidden className="choice-check" strokeWidth={3} />
             )}
           </Label>
         ))}
       </RadioGroup>
-      <Button
-        className="min-h-11 justify-self-end"
-        onClick={() => setTheme(defaultTheme)}
-      >
-        <RotateCcw aria-hidden />
-        恢复默认
-      </Button>
-    </div>
+    </section>
   );
 }

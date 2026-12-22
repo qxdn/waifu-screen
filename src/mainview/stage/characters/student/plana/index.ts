@@ -6,6 +6,7 @@ import { events } from "./events";
 export const plana: CharacterConfig<"halo"> = {
   id: "plana",
   name: "普拉娜",
+  cover: "/images/startup/plana.png",
   model: {
     ...studentModel,
     base: "/models/plana/NP0035_spr",

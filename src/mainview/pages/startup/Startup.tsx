@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { LoadStatus } from "@/components/LoadStatus";
 import { ShittimLogo } from "@/components/ShittimLogo";
-import { Button } from "@/components/ui/button";
-import { useTheme } from "@/theme/ThemeProvider";
+import { useTheme } from "@/stores/useTheme";
 import { FingerEffect } from "./FingerEffect";
 import { FingerprintButton } from "./FingerprintButton";
 import "./startup.css";
@@ -24,11 +24,12 @@ export function Startup({ onEnter }: { onEnter: () => void }) {
       onContextMenu={(event) => event.preventDefault()}
     >
       {image === "failed" ? (
-        <div className="grid justify-items-center gap-4" role="alert">
-          指尖画面加载失败
-          <Button className="min-h-11" onClick={() => setImage("loading")}>
-            重试
-          </Button>
+        <div className="grid aspect-[2/1] w-[min(92vw,140dvh,32rem)] overflow-hidden rounded-2xl border-2 border-white shadow-sm [container-type:size]">
+          <LoadStatus
+            state="error"
+            message="指尖画面加载失败"
+            onRetry={() => setImage("loading")}
+          />
         </div>
       ) : (
         <div

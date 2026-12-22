@@ -6,6 +6,7 @@ import { events } from "./events";
 export const arona: CharacterConfig = {
   id: "arona",
   name: "阿罗娜",
+  cover: "/images/startup/arona.png",
   model: {
     ...studentModel,
     base: "/models/arona/arona_spr",

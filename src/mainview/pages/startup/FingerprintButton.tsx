@@ -27,7 +27,7 @@ export function FingerprintButton({ onConfirm }: { onConfirm: () => void }) {
       <button
         autoFocus
         aria-label="触碰指尖进入桌面"
-        className="fingerprint-button absolute aspect-square w-[10%] min-w-12 -translate-1/2 cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+        className="fingerprint-button absolute aspect-square w-[10%] min-w-12 -translate-1/2 cursor-pointer rounded-full outline-none"
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0 || !inside(event))
             return cancel();

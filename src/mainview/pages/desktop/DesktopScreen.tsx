@@ -1,20 +1,21 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef } from "react";
 import { Stage } from "@/stage/Stage";
-import { SystemOverview, NetworkSpeed, DiskUsage } from "./Metrics";
-import { preview } from "./preview";
+import { WidgetSlot } from "./WidgetSlot";
+import type { WidgetLayout } from "./layout";
 import "./desktop.css";
 
-/** 在侧栏处理长按和右键手势，避免与舞台触摸冲突。 */
-function Rail({
-  children,
-  openSettings,
-}: {
-  children: ReactNode;
+interface DesktopProps {
+  layout: WidgetLayout;
   openSettings: () => void;
-}) {
-  const press = useRef<{ x: number; y: number; timer: number }>();
+}
 
-  /** 滑动、松开或卸载时取消尚未触发的长按。 */
+/** 侧栏处理长按和右键，保留子组件按钮的独立点击行为。 */
+function Rail({
+  side,
+  layout,
+  openSettings,
+}: DesktopProps & { side: "left" | "right" }) {
+  const press = useRef<{ x: number; y: number; timer: number }>();
   function cancel() {
     window.clearTimeout(press.current?.timer);
     press.current = undefined;
@@ -22,7 +23,7 @@ function Rail({
   useEffect(() => cancel, []);
   return (
     <aside
-      className="rail"
+      className="grid min-h-0 min-w-0 touch-pan-y grid-rows-3 gap-(--gap) [-webkit-touch-callout:none]"
       onContextMenu={(event) => {
         event.preventDefault();
         openSettings();
@@ -30,6 +31,11 @@ function Rail({
       onPointerDown={(event) => {
         cancel();
         if (!event.isPrimary || event.button !== 0) return;
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, input, a, select, textarea")
+        )
+          return;
         event.currentTarget.setPointerCapture(event.pointerId);
         press.current = {
           x: event.clientX,
@@ -49,23 +55,24 @@ function Rail({
       onLostPointerCapture={cancel}
       onPointerUp={cancel}
     >
-      {children}
+      {layout[side].map((widgetId, index) =>
+        widgetId === null ? (
+          <div key={index} aria-hidden="true" />
+        ) : (
+          <WidgetSlot key={widgetId} widgetId={widgetId} />
+        ),
+      )}
     </aside>
   );
 }
 
-/** 在两侧信息栏之间挂载角色舞台。长按或右键单击侧栏时调用 `openSettings`。 */
-export function DesktopScreen({ openSettings }: { openSettings: () => void }) {
+/** 布局变化只更新两栏，中央角色保持挂载。 */
+export function DesktopScreen(props: DesktopProps) {
   return (
-    <main className="desktop">
-      <Rail openSettings={openSettings}>
-        <SystemOverview {...preview.system} />
-      </Rail>
+    <main className="desktop grid h-dvh grid-cols-[1fr_2fr_1fr] grid-rows-1 gap-(--gap) overflow-hidden px-(--gap) py-[2dvh] tabular-nums select-none">
+      <Rail side="left" {...props} />
       <Stage />
-      <Rail openSettings={openSettings}>
-        <NetworkSpeed {...preview.network} />
-        <DiskUsage drives={preview.drives} />
-      </Rail>
+      <Rail side="right" {...props} />
     </main>
   );
 }

@@ -4,6 +4,8 @@
 @import "./styles/themes/plana.css";
 @import "./styles/themes/arona.css";
 
+@source "../widgets";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

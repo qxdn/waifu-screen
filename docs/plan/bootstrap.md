@@ -8,7 +8,7 @@
 
 ## A2 基础检查
 
-使用 Prettier、ESLint 和 TypeScript。写首个 UI 测试时再加 Testing Library，做跨页面测试时再加 Playwright。使用 Tailwind CSS 4、shadcn/ui 和 CSS 变量，先不用全局状态库。
+使用 Prettier、ESLint 和 TypeScript。写首个 UI 测试时再加 Testing Library，做跨页面测试时再加 Playwright。使用 Tailwind CSS 4、shadcn/ui 和 CSS 变量，用 Zustand 管理主题、全屏和已应用的组件设置。
 
 命令表见 README。
 

@@ -20,7 +20,7 @@ export default defineConfig([
     extends: [tseslint.configs.recommended],
   },
   {
-    files: ["src/mainview/**/*.{ts,tsx}"],
+    files: ["src/{mainview,widgets}/**/*.{ts,tsx}"],
     extends: [reactHooks.configs.flat.recommended],
   },
 ]);

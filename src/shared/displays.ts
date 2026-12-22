@@ -10,20 +10,23 @@ export type WindowConfig = z.infer<typeof windowConfig>;
 export const setFullScreenRequest = z.strictObject({
   enabled: z.boolean(),
 });
-export const fullscreenResponse = createResponseSchema(z.boolean());
+export const windowResponse = createResponseSchema(windowConfig);
 export type DesktopRPC = {
   bun: {
     requests: {
-      isFullScreen: {
-        params: undefined;
-        response: z.infer<typeof fullscreenResponse>;
+      restoreWindow: {
+        params: WindowConfig | null;
+        response: z.infer<typeof windowResponse>;
       };
       setFullScreen: {
         params: z.infer<typeof setFullScreenRequest>;
-        response: z.infer<typeof fullscreenResponse>;
+        response: z.infer<typeof windowResponse>;
       };
     };
     messages: Record<never, never>;
   };
-  webview: { requests: Record<never, never>; messages: Record<never, never> };
+  webview: {
+    requests: Record<never, never>;
+    messages: { displayChanged: number };
+  };
 };

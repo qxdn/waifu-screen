@@ -1,0 +1,122 @@
+@layer components {
+  .load-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-left: 0.875rem;
+    border-radius: var(--radius);
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .load-tablet {
+    display: none;
+  }
+
+  .load-message {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    color: var(--primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* 表单高度随内容变化，宽度足够时将插画、提示和操作排成一行。 */
+  @container status-row (min-width: 17rem) {
+    .load-status {
+      padding-inline: 0.375rem 0.75rem;
+      background:
+        url("../../styles/shittim-pattern.svg") center / auto 170%,
+        linear-gradient(110deg, var(--accent), var(--muted));
+    }
+
+    .load-tablet {
+      display: block;
+      flex: none;
+      width: min(19cqw, 4.75rem);
+    }
+
+    .load-status > .lucide {
+      display: none;
+    }
+
+    .load-message {
+      color: inherit;
+    }
+
+    .load-message button {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 3px #24325117;
+    }
+  }
+
+  /* 有明确宽高的卡片使用大图。 */
+  @container (min-width: 190px) and (min-height: 90px) {
+    .load-status {
+      justify-content: center;
+      gap: 3cqw;
+      padding-inline: 3cqw 7cqw;
+      background:
+        url("../../styles/shittim-pattern.svg") center / auto 115%,
+        linear-gradient(116deg, var(--accent) 17%, var(--card) 76%);
+      font-size: clamp(16px, min(6.3cqw, 14cqh), 36px);
+      font-weight: 750;
+    }
+
+    .load-tablet {
+      display: block;
+      width: min(44cqw, 100cqh);
+      flex: none;
+    }
+
+    .load-status > .lucide {
+      display: none;
+    }
+
+    .load-message {
+      display: grid;
+      flex: initial;
+      max-height: 100%;
+      padding-block: 4cqh;
+      justify-items: center;
+      gap: min(8cqh, 4cqw);
+      color: inherit;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .load-message > span {
+      overflow-y: auto;
+      transform: skewX(-6deg);
+      text-wrap: balance;
+    }
+
+    .load-message button {
+      width: clamp(4.75rem, 30cqw, 6.8em);
+      background:
+        linear-gradient(
+          135deg,
+          #fff7b180 16%,
+          transparent 16% 84%,
+          #ffef8f 84%
+        ),
+        linear-gradient(120deg, #fff487, #ffdc40 78%);
+      box-shadow:
+        inset 0 -3px #dfa43891,
+        0 3px 6px #44274315;
+      transform: skewX(-8deg);
+    }
+
+    .load-message button:hover {
+      filter: brightness(1.05);
+    }
+  }
+}

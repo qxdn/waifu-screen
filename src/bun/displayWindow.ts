@@ -1,94 +1,75 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { BrowserView, BrowserWindow, Screen, Utils } from "electrobun/main";
-import {
-  windowConfig,
-  type DesktopRPC,
-  type WindowConfig,
-} from "../shared/displays";
+import { BrowserView, BrowserWindow, Screen } from "electrobun/main";
+import type { DesktopRPC, WindowConfig } from "../shared/displays";
 import { fullscreenHandler } from "./fullscreenHandler";
 import { resolveWindow, windowFrame, displayAtCenter } from "./utils/display";
 
-function readConfig(path: string): WindowConfig {
-  try {
-    if (existsSync(path))
-      return windowConfig.parse(JSON.parse(readFileSync(path, "utf8")));
-  } catch (error) {
-    console.warn("无法读取窗口偏好", error);
-  }
-  return { displayId: null, fullscreen: false };
-}
-
+/** 等 WebView 送来屏幕和全屏偏好后，再在目标屏幕显示窗口。 */
 export function createDisplayWindow(url: string) {
-  const path = join(Utils.paths.userData, "window.json");
-  const initial = resolveWindow(Screen.getAllDisplays(), readConfig(path));
-  const display = initial.display ?? Screen.getPrimaryDisplay();
-  let current: WindowConfig = {
-    displayId: display.id,
-    fullscreen: initial.fullscreen,
-  };
-
-  function remember(next: WindowConfig) {
-    if (
-      next.displayId === current.displayId &&
-      next.fullscreen === current.fullscreen
-    )
-      return;
-    try {
-      mkdirSync(Utils.paths.userData, { recursive: true });
-      writeFileSync(path, JSON.stringify(next));
-      current = next;
-    } catch (error) {
-      console.warn("无法保存窗口偏好", error);
-    }
-  }
+  const primary = Screen.getPrimaryDisplay();
+  let displayId = primary.id;
+  let ready = false;
 
   function currentDisplay() {
     return (
-      displayAtCenter(Screen.getAllDisplays(), win.getFrame()) ??
-      current.displayId
+      displayAtCenter(Screen.getAllDisplays(), win.getFrame()) ?? displayId
     );
   }
 
-  function isFullScreen(): boolean {
-    return win.isFullScreen();
+  function setFullScreen(enabled: boolean): WindowConfig {
+    // 全屏前即时确认窗口中心，避免拖动后立即切换时记错屏幕。
+    const fullscreen = win.isFullScreen();
+    if (!fullscreen) displayId = currentDisplay();
+    if (enabled !== fullscreen) win.setFullScreen(enabled);
+    return { displayId, fullscreen: win.isFullScreen() };
   }
 
-  function setFullScreen(enabled: boolean): boolean {
-    if (enabled === isFullScreen()) return enabled;
-    // 拖动后立即全屏时，不能依赖尚未触发的防抖回调。
-    clearTimeout(moveTimer);
-    const displayId = currentDisplay();
-    win.setFullScreen(enabled);
-    const fullscreen = isFullScreen();
-    remember({ displayId, fullscreen });
-    return fullscreen;
+  function restoreWindow(saved: WindowConfig | null): WindowConfig {
+    // 页面刷新和失败重试只同步实际状态，避免重置用户刚拖动的窗口。
+    if (ready) return { displayId, fullscreen: win.isFullScreen() };
+    const { display, fullscreen } = resolveWindow(
+      Screen.getAllDisplays(),
+      saved,
+    );
+    if (display && display.id !== primary.id) {
+      const { x, y, width, height } = windowFrame(display.bounds);
+      // 先让 Windows 应用目标屏幕的 DPI，再设置尺寸，避免窗口被二次缩放。
+      win.setPosition(x, y);
+      win.setFrame(x, y, width, height);
+      displayId = display.id;
+    }
+    // 先定位普通窗口，以便系统退出全屏后恢复窗口尺寸。
+    const result = setFullScreen(fullscreen);
+    showWindow();
+    return result;
   }
 
   const rpc = BrowserView.defineRPC<DesktopRPC>({
-    handlers: { requests: fullscreenHandler(isFullScreen, setFullScreen) },
+    handlers: { requests: fullscreenHandler(restoreWindow, setFullScreen) },
   });
-  // 始终先创建普通窗口，让系统在退出全屏时恢复原来的窗口尺寸。
   const win = new BrowserWindow({
     title: "Waifu Screen",
     url,
     rpc,
-    frame: windowFrame(display.bounds),
+    hidden: true,
+    frame: windowFrame(primary.bounds),
   });
-  if (current.fullscreen) win.setFullScreen(true);
 
-  let moveTimer: ReturnType<typeof setTimeout>;
-  function flush() {
-    clearTimeout(moveTimer);
-    remember({ displayId: currentDisplay(), fullscreen: isFullScreen() });
+  // 即使页面加载或 RPC 失败，仍允许用户看到并关闭窗口。
+  const fallback = setTimeout(showWindow, 5000);
+  function showWindow() {
+    clearTimeout(fallback);
+    ready = true;
+    win.show();
   }
 
   win.on("move", () => {
-    if (isFullScreen()) return;
-    clearTimeout(moveTimer);
-    moveTimer = setTimeout(flush, 300);
+    if (!ready || win.isMinimized() || win.isFullScreen()) return;
+    const next = currentDisplay();
+    if (next === displayId) return;
+    // 只在跨屏时通知一次，避免等到窗口关闭才异步写入 WebView。
+    displayId = next;
+    rpc.send.displayChanged(displayId);
   });
-  win.on("will-close", flush);
-  win.on("close", () => clearTimeout(moveTimer));
+  win.on("close", () => clearTimeout(fallback));
   return win;
 }

@@ -3,9 +3,10 @@ import type { WindowConfig } from "../../shared/displays.ts";
 
 type Bounds = Monitor["bounds"];
 
-export function resolveWindow(displays: Monitor[], saved: WindowConfig) {
-  const display = displays.find((d) => d.id === saved.displayId);
-  return { display, fullscreen: display ? saved.fullscreen : false };
+/** 首次启动或目标屏幕不可用时，保留主屏普通窗口。 */
+export function resolveWindow(displays: Monitor[], saved: WindowConfig | null) {
+  const display = displays.find((d) => d.id === saved?.displayId);
+  return { display, fullscreen: Boolean(display && saved?.fullscreen) };
 }
 
 /**
