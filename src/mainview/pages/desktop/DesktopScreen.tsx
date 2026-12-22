@@ -28,7 +28,7 @@ function Rail({
         event.preventDefault();
         openSettings();
       }}
-      onPointerDown={(event) => {
+      onPointerDownCapture={(event) => {
         cancel();
         if (!event.isPrimary || event.button !== 0) return;
         if (
@@ -36,6 +36,7 @@ function Rail({
           event.target.closest("button, input, a, select, textarea")
         )
           return;
+        // 先由侧栏捕获，支持滑动的卡片可在冒泡阶段接管指针。
         event.currentTarget.setPointerCapture(event.pointerId);
         press.current = {
           x: event.clientX,

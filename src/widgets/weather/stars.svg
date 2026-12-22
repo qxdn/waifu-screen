@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 281" preserveAspectRatio="none"><defs>
+  <pattern id="stars" width="163" height="87" patternUnits="userSpaceOnUse" fill="#fff">
+    <path opacity=".76" d="M7 4h1v1H7zM21 61h2v2h-2zM76 42h1v1h-1zM131 16h2v2h-2zM143 72h1v1h-1z"/>
+    <path opacity=".41" d="M26 23h1v1h-1zM92 27h2v2h-2zM38 56h1v1h-1zM104 64h1v1h-1zM69 84h2v2h-2zM160 20h1v1h-1z"/>
+  </pattern>
+  <path id="star" d="M0 -6Q.8 -.8 5 0Q.8 .8 0 6Q-.8 .8 -5 0Q-.8 -.8 0 -6" fill="#fffad6"/>
+</defs>
+<rect width="600" height="147" fill="url(#stars)"/>
+<use href="#star" x="201" y="43"/><use href="#star" x="263" y="101"/><use href="#star" x="537" y="27"/>
+<path d="M211 85l103-47-95 46z" fill="#bfdeff" opacity=".48"/>
+</svg>

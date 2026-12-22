@@ -1,0 +1,149 @@
+/* 天空固定在轮播外，横向拖动时只移动实况和预报。 */
+.weather {
+  --sky: linear-gradient(155deg, #175598, #519ee1 46%, #aee8ff 72%);
+  --stars: none;
+  --shade: linear-gradient(100deg, #18356880, transparent 60%, #2538764d);
+  --u: min(1cqw, 2.16cqh);
+  min-width: 0;
+  color: white;
+  /* 从前到后依次叠加遮罩、山景、星空和天空底色。 */
+  background: var(--shade), url("./landscape.svg"), var(--stars), var(--sky);
+  background-size: 100% 100%;
+  font-weight: 500;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.weather[data-night="true"] {
+  --sky: linear-gradient(
+    173deg,
+    #122654,
+    #385ba2 37%,
+    #9c93ce 62%,
+    #f1b4c4 79%,
+    #5978b4
+  );
+  --stars: url("./stars.svg");
+}
+/* 阴天、雾和雨雪天气覆盖夜间星空。 */
+.weather[data-overcast="true"] {
+  --stars: none;
+  --sky: linear-gradient(170deg, #35567b, #7592b4 45%, #c9d9ea 75%);
+}
+.weather[data-night="true"][data-overcast="true"] {
+  --sky: linear-gradient(170deg, #132342, #405175 45%, #928fad 75%);
+}
+.weather-now {
+  display: grid;
+  grid-template-rows: 1fr 25cqh;
+  padding-bottom: 10.5cqh;
+}
+.weather-summary,
+.weather-condition {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+.weather-summary {
+  padding: 3cqh 6cqw 0;
+  font-size: calc(4.1 * var(--u));
+  text-shadow: 0 2px 6px #20396966;
+}
+.weather-clock {
+  display: block;
+  font-size: 2.56em;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+  line-height: 1.12;
+}
+.weather-date {
+  margin-top: 1cqw;
+  font-size: 0.77em;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.weather-condition {
+  flex: none;
+  font-size: calc(3.5 * var(--u));
+  text-align: center;
+}
+.weather-condition > svg {
+  width: calc(22 * var(--u));
+  filter: drop-shadow(0 5px 6px #15275639);
+}
+.weather-condition strong {
+  font-size: 3.28em;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.weather-condition sup {
+  font-size: 0.45em;
+  vertical-align: top;
+  top: 0.62em;
+  letter-spacing: 0;
+}
+.weather-condition strong + div {
+  letter-spacing: 0.15em;
+  margin-top: 1cqw;
+}
+.weather-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  margin-inline: 3.4cqw;
+  border-radius: calc(3 * var(--u));
+  background: linear-gradient(120deg, #e4efff2e, #8eafe615), #132c566b;
+  backdrop-filter: blur(12px);
+  border: 1px solid #eefaff50;
+}
+.weather-strip span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.35cqw;
+  font-size: calc(3.48 * var(--u));
+  font-weight: 600;
+}
+.weather-strip svg {
+  width: 1.45em;
+  height: 1.45em;
+  color: #ace8ff;
+}
+.weather-strip span:last-child svg {
+  color: #95f3e6;
+}
+.weather-strip span + span,
+.weather-day + .weather-day {
+  border-left: 1px solid #ffffff40;
+}
+.weather-days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 7cqh 2cqw 11cqh;
+  background: linear-gradient(#15285145, #1529518c);
+  backdrop-filter: blur(3px);
+}
+.weather-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  font-size: calc(3.45 * var(--u));
+}
+.weather-day > svg {
+  height: 26cqh;
+  width: 14cqw;
+}
+.weather-day b {
+  font-size: 1.4em;
+  font-weight: 600;
+}
+.weather-day b span {
+  opacity: 0.78;
+  font-size: 0.85em;
+  font-weight: 400;
+}
+.weather-day div {
+  font-size: 0.9em;
+}
