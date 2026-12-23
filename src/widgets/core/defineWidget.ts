@@ -43,11 +43,7 @@ function createWidget<const F extends SettingsFields, T>(
   return {
     ...meta,
     ...bind<FieldValues<F>>(validator, Component, (props) =>
-      createElement(AutoForm, {
-        fields: settings,
-        value: props.value as Record<string, string | number | boolean>,
-        onChange: (next) => props.onChange(next as FieldValues<F>),
-      }),
+      createElement(AutoForm<F>, { fields: settings, ...props }),
     ),
   };
 }

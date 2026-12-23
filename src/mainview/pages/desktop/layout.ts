@@ -7,6 +7,6 @@ export interface WidgetLayout {
 
 /** 每个位置只记录组件 ID，null 表示空位。 */
 export const defaultLayout: WidgetLayout = {
-  left: ["clock", "weather", null],
+  left: ["clock", "weather", "market"],
   right: [null, null, null],
 };

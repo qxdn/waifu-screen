@@ -10,6 +10,7 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type {
+  FieldValues,
   SettingsField,
   SettingsFields,
   WidgetSettingsProps,
@@ -139,11 +140,11 @@ function renderControl(
 }
 
 /** 按字段声明顺序生成表单，单选组用选项卡片铺满整行。 */
-export function AutoForm({
+export function AutoForm<const F extends SettingsFields>({
   fields,
   value,
   onChange,
-}: WidgetSettingsProps<Record<string, Value>> & { fields: SettingsFields }) {
+}: WidgetSettingsProps<FieldValues<F>> & { fields: F }) {
   const prefix = useId();
   return (
     <FieldGroup className="gap-3">

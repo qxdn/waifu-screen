@@ -71,7 +71,7 @@ export type SettingsFields = Record<string, SettingsField>;
  */
 export type FieldValues<F extends SettingsFields> = {
   -readonly [K in keyof F]: F[K] extends {
-    options: readonly { value: infer V }[];
+    options: readonly { value: infer V extends string }[];
   }
     ? V
     : F[K]["default"] extends number
