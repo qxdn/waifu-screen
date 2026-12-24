@@ -1,5 +1,6 @@
 import { RefreshCw, RotateCcw } from "lucide-react";
 import { ShittimLogo } from "@/components/ShittimLogo";
+import { WarningIcon } from "./WarningIcon";
 import "./stage-notice.css";
 
 interface StageNoticeProps {
@@ -29,18 +30,7 @@ export function StageNotice({ status, cover, onRetry }: StageNoticeProps) {
       )}
       {status === "error" && (
         <div className="stage-failure">
-          <svg aria-hidden="true" viewBox="0 0 62 62" className="size-[1.21em]">
-            <path
-              fill="#ffde51"
-              d="M26 9Q31 0 36 9L59 49Q63 56 55 56H7Q-1 56 3 49Z"
-            />
-            <path
-              d="M31 22v14m0 10v.2"
-              stroke="#253b5a"
-              strokeWidth="5.8"
-              strokeLinecap="round"
-            />
-          </svg>
+          <WarningIcon aria-hidden="true" className="size-[1.21em]" />
           <span role="alert">加载失败</span>
           <button type="button" className="stage-retry" onClick={onRetry}>
             <span>
