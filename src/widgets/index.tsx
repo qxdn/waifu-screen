@@ -2,5 +2,6 @@
 import "./clock/widget";
 import "./weather/widget";
 import "./market/widget";
+import "./system/widget";
 
 export { widgets } from "./core/registry";

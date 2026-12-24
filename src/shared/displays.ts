@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { createResponseSchema } from "./types/response.ts";
+import type { SystemSample } from "../widgets/system/source.ts";
 
 export const windowConfig = z.strictObject({
   displayId: z.number().int().nullable(),
@@ -23,10 +24,10 @@ export type DesktopRPC = {
         response: z.infer<typeof windowResponse>;
       };
     };
-    messages: Record<never, never>;
+    messages: { watchSystem: boolean };
   };
   webview: {
     requests: Record<never, never>;
-    messages: { displayChanged: number };
+    messages: { displayChanged: number; systemSample: SystemSample };
   };
 };

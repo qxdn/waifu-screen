@@ -1,6 +1,7 @@
 import { BrowserView, BrowserWindow, Screen } from "electrobun/main";
 import type { DesktopRPC, WindowConfig } from "../shared/displays";
 import { fullscreenHandler } from "./fullscreenHandler";
+import { startSystemMonitor } from "../widgets/system/backend";
 import { resolveWindow, windowFrame, displayAtCenter } from "./utils/display";
 
 /** 等 WebView 送来屏幕和全屏偏好后，再在目标屏幕显示窗口。 */
@@ -43,8 +44,23 @@ export function createDisplayWindow(url: string) {
     return result;
   }
 
+  let stopMonitor: (() => void) | undefined;
+  function watchSystem(enabled: boolean) {
+    if (enabled === true) {
+      stopMonitor ??= startSystemMonitor((sample) =>
+        rpc.send.systemSample(sample),
+      );
+    } else {
+      stopMonitor?.();
+      stopMonitor = undefined;
+    }
+  }
+
   const rpc = BrowserView.defineRPC<DesktopRPC>({
-    handlers: { requests: fullscreenHandler(restoreWindow, setFullScreen) },
+    handlers: {
+      requests: fullscreenHandler(restoreWindow, setFullScreen),
+      messages: { watchSystem },
+    },
   });
   const win = new BrowserWindow({
     title: "Waifu Screen",
@@ -70,6 +86,10 @@ export function createDisplayWindow(url: string) {
     displayId = next;
     rpc.send.displayChanged(displayId);
   });
-  win.on("close", () => clearTimeout(fallback));
+  win.webview.on("did-navigate", () => watchSystem(false));
+  win.on("close", () => {
+    clearTimeout(fallback);
+    watchSystem(false);
+  });
   return win;
 }

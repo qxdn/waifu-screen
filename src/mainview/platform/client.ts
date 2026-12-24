@@ -1,4 +1,5 @@
 import { Electroview } from "electrobun/view";
+import { systemSample, type SystemSample } from "../../widgets/system/source";
 import {
   windowResponse,
   type DesktopRPC,
@@ -28,6 +29,22 @@ export function onDisplayChanged(listener: (id: number) => void) {
   }
   rpc.addMessageListener("displayChanged", receive);
   return () => rpc.removeMessageListener("displayChanged", receive);
+}
+
+const systemListeners = new Set<(sample: SystemSample) => void>();
+rpc.addMessageListener("systemSample", (payload) => {
+  const sample = systemSample.safeParse(payload);
+  if (sample.success) systemListeners.forEach((listen) => listen(sample.data));
+});
+
+/** 首个监听启动桌面采样，最后一个监听卸载后停止。 */
+export function onSystemSample(listen: (sample: SystemSample) => void) {
+  systemListeners.add(listen);
+  if (systemListeners.size === 1) rpc.send.watchSystem(true);
+  return () => {
+    if (systemListeners.delete(listen) && !systemListeners.size)
+      rpc.send.watchSystem(false);
+  };
 }
 
 function unwrap(response: unknown) {

@@ -1,0 +1,236 @@
+@layer components {
+  .monitor {
+    --size: min(1cqw, 2.14cqh);
+    position: relative;
+    font-size: var(--size);
+    line-height: 1;
+    font-weight: 600;
+    color: var(--foreground);
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 32%, transparent),
+      transparent 65%
+    );
+  }
+  .monitor :is(.cpu, .download) {
+    --tone: var(--chart-1);
+  }
+  .monitor :is(.ram, .upload) {
+    --tone: var(--chart-2);
+  }
+  .monitor-value {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.12em;
+    white-space: nowrap;
+    font-size: 9em;
+    font-weight: 700;
+    letter-spacing: -0.045em;
+  }
+  .monitor-value small {
+    font-size: 0.52em;
+    letter-spacing: -0.02em;
+    color: var(--muted-foreground);
+    font-weight: 600;
+  }
+  .monitor-name {
+    font-size: 4em;
+    display: flex;
+    gap: 0.3em;
+    align-items: center;
+  }
+  .monitor-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--muted-foreground);
+  }
+  .monitor-icon .lucide {
+    width: 5em;
+    height: 5em;
+  }
+  .monitor-trend {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    transform-origin: left calc(100% - 3px);
+  }
+  .monitor-trend svg {
+    transform-origin: left center;
+  }
+  .monitor-tip {
+    position: absolute;
+    right: 3px;
+    width: 5px;
+    height: 5px;
+    translate: 50% 50%;
+    border-radius: 50%;
+    background: var(--tone);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .monitor-ring circle[pathLength] {
+      transition:
+        stroke-dasharray 300ms ease-out,
+        stroke-opacity 300ms ease-out;
+    }
+    .monitor-bar span {
+      transition: width 300ms ease-out;
+    }
+  }
+  .monitor-waiting {
+    background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--tone, var(--chart-1)) 32%, transparent) 24%,
+        transparent 27%
+      )
+      center / 1.8em 1.8em repeat-x;
+    mask-image: linear-gradient(90deg, transparent, black 25% 75%, transparent);
+  }
+  .monitor-loads,
+  .monitor-rates {
+    position: absolute;
+    inset: 7% 5.4% auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 9%;
+  }
+  .monitor-load {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 1.45em;
+    align-items: center;
+  }
+  .monitor-wave .monitor-loads::after {
+    content: "";
+    position: absolute;
+    inset: 4% 50% 0 auto;
+    border-left: 1px solid var(--border);
+  }
+  .monitor-bar {
+    grid-column: 1/-1;
+    margin-top: 2.3em;
+    height: 1.65em;
+    border-radius: 1em;
+    background: color-mix(in srgb, var(--foreground) 9%, transparent);
+  }
+  .monitor-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--foreground);
+  }
+  .monitor-rates {
+    top: 48%;
+  }
+  .monitor-rate {
+    display: flex;
+    align-items: center;
+    gap: 1.65em;
+    min-height: 0;
+  }
+  .monitor-rate .lucide {
+    width: 5.55em;
+    height: 5.55em;
+    flex: none;
+    background: var(--tone);
+    color: var(--primary-foreground);
+    border-radius: 100%;
+    padding: 0.85em;
+  }
+  .monitor-rate .monitor-value {
+    font-size: 6.05em;
+    gap: 0.18em;
+    letter-spacing: -0.03em;
+  }
+  .monitor-wave > .monitor-trend {
+    position: absolute;
+    inset: auto 0 0;
+    height: 37%;
+  }
+  .monitor-dial .monitor-load {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 3em;
+  }
+  .monitor-dial .monitor-icon {
+    grid-row: 1/3;
+    width: 14.5em;
+    height: 14.5em;
+    color: var(--tone);
+  }
+  .monitor-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  .monitor-dial .monitor-icon .lucide {
+    width: 6.3em;
+    height: 6.3em;
+  }
+  .monitor-dial .monitor-name {
+    color: var(--muted-foreground);
+    font-size: 3.3em;
+    letter-spacing: 0.06em;
+    align-self: end;
+  }
+  .monitor-dial .monitor-load .monitor-value {
+    font-size: 7.7em;
+  }
+  .monitor-dial .monitor-rates {
+    border-top: 1px solid var(--border);
+    inset: 43% 5.8% 5%;
+    padding-top: 2em;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    row-gap: 8%;
+  }
+  .monitor-dial .monitor-rate {
+    display: grid;
+    grid-template-columns: auto 42% minmax(0, 1fr);
+  }
+  .monitor-dial .monitor-rate .lucide {
+    background: none;
+    color: var(--tone);
+    padding: 0;
+    width: 5em;
+    height: 5em;
+  }
+  .monitor-dial .monitor-trend {
+    height: 85%;
+  }
+  .monitor-list {
+    display: grid;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    padding: 3.5cqh 5.5cqw;
+  }
+  .monitor-row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 22% 35% 35%;
+    column-gap: 4%;
+  }
+  .monitor-row + .monitor-row {
+    border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  }
+  .monitor-row .monitor-name {
+    font-size: 3.9em;
+  }
+  .monitor-row .monitor-name .lucide {
+    width: 1.25em;
+    height: 1.25em;
+    color: var(--tone);
+  }
+  .monitor-row .monitor-value {
+    font-size: 5.45em;
+    justify-content: flex-end;
+  }
+  .monitor-row .monitor-value small {
+    font-size: 0.55em;
+  }
+  .monitor-row .monitor-trend {
+    height: 66%;
+  }
+}
