@@ -145,8 +145,8 @@ export interface StageConfig {
 export interface CharacterConfig<Extra extends string = never> {
   id: string;
   name: string;
-  /** 设置面板使用的角色预览图。 */
-  cover?: string;
+  /** 启动页指尖画面，同时用作设置面板的角色预览图。 */
+  cover: string;
   /** 模型资源、构图、动作、表情和专属命中区域。 */
   model: CharacterModel<Extra>;
   /** 入场和触摸事件，未配置的事件不触发反馈。 */

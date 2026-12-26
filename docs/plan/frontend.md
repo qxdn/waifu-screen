@@ -42,7 +42,7 @@ src/mainview/
 
 ### A2a–A2b 主题及组件规范
 
-首版只有两个主题 ID。默认值建议为 plana，沿用当前中央角色。主题是整台平板的外观偏好，不跟随系统深浅色切换。
+首版提供两套配色，默认使用 `plana`。界面主题独立于角色和场景，不跟随系统深浅色切换。
 
 | 颜色角色 | Plana · 普拉娜 | Arona · 阿罗娜 |
 | --- | --- | --- |
@@ -57,10 +57,11 @@ src/mainview/
 - Arona 用 arona_spr 的 halo_normal_00 青色 #48EDFA 和日间教室 arona_workpage_daytime 的 Black_class_room 暗部 #23598F。取色采用按 RGB 总和分为五组后的组内通道中位数。桌面沿用相同的大三角纹理，蓝青渐变 #A1DAFA 到 #E0F9FC 为设计配色。
 - 按钮、卡片和边框是适配两套主题的设计值，未直接读取游戏 UI 控件配置。
 
-- `useTheme` 初始化时读取主题偏好。`ThemeProvider` 包裹 `App`，通过 `useTheme()` 读取当前主题，在 `useLayoutEffect` 中同步 `<html>` 的 `data-theme`，让页面和弹窗共享 CSS 变量。启动页用 `const { theme } = useTheme()` 读取角色 ID。主题选择器调用 `setTheme` 切换并保存偏好。纯样式组件直接使用语义颜色。
-- 添加主题时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 index.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。为启动页准备相应素材与热点，或显式指定已有素材作为回退。组件定义和设置无需增加主题字段。
+- `useTheme` 初始化时读取主题偏好。`ThemeProvider` 包裹 `App`，通过 `useTheme()` 读取当前主题，在 `useLayoutEffect` 中同步 `<html>` 的 `data-theme`，让启动页、桌面和弹窗共享 CSS 变量。主题选择器调用 `setTheme` 切换并保存配色。
+- 启动页通过 `useStage().current.character` 读取所选角色，用 `cover` 显示指尖画面，用 `id` 匹配 `startup.css` 中的画面裁切和触摸位置。
+- 添加主题时，在 theme/theme.ts 的 themes 中登记 ID 和名称，在 styles/themes 下添加同名 CSS 并在 index.css 导入。ThemeId、偏好校验和选择列表从 themes 自动派生。组件定义和设置无需增加主题字段。
 - 在 html 元素设置 data-theme，取值 plana 或 arona。Plana 作为 :root 的兜底。两份主题 CSS 定义同名变量，index.css 通过 `@theme inline` 映射给 Tailwind。保留 shadcn 的 background、foreground、card、primary、border、ring 等语义，补充 chart-1、chart-2、boot-mark。图表 SVG 使用 CSS 变量或 currentColor。
-- 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。指尖等待画面随主题选择角色，桌面视频保持不变。特殊动画可单独写 CSS。
+- 组件使用 `bg-card text-card-foreground` 等静态类名。禁止业务组件根据角色名拼颜色类或写两套 JSX。特殊动画可单独写 CSS。
 - 主题偏好独立保存在 `waifu-screen.theme`，缺失、非法或存储不可读时回退 Plana。Canvas 绘制从当前元素读取变量并在换肤时重绘，保持已有数据和动画进度。
 - 长按侧栏 → 管理面板 → 外观 → 选择带名字和色样的单选项。立即应用并独立保存。选中状态有对勾及文字，避免只凭颜色判断。面板保留插件编辑入口，不增加固定按钮。
 
@@ -104,7 +105,7 @@ App（进入桌面后）
 | FingerEffect | active、onFinish | Canvas 与按钮共用热点。待机绘制白框和十字光点，确认时播放 820 ms 动画。减少动态效果模式直接进入桌面。 |
 | FingerprintButton | onConfirm | 支持 pointer 与键盘。只触发一次，转场中屏蔽重复输入 |
 
-状态只允许 boot → waiting → unlocking → desktop。图片失败显示重试，后端不可用时允许进入降级桌面。离开页面取消计时器、动画监听和异步回调。进入桌面前侧栏不可交互。
+正常启动流程为 boot → waiting → unlocking → desktop。启动图通过 `?url` 导入，缺少文件时构建失败。运行时若无法加载启动图，保留插画卡片，只显示「缺少必要文件，无法启动」，不提供重试或跳过。具体原因和图片路径仅写入开发日志。后端不可用时允许进入降级桌面。离开页面取消计时器、动画监听和异步回调。进入桌面前侧栏不可交互。
 
 角色视频放在 public/videos/plana.mp4。public/images/startup/plana.png 和 public/images/startup/arona.png 是根据用户截图 AI 重绘的第三版预览底图。16:9 画布下普拉娜热点为 (0.6465, 0.426)，阿罗娜为 (0.378, 0.376)。宽屏下阿罗娜画布下移最多 4%。1920 × 720 时分别约为 (1241, 280) 和 (726, 269) CSS 像素。更换图片时需重新标定。将按钮和图片放在同一画布，用按钮实际边界判断命中，避免叠加系统缩放。命中半径从预览的 5% 绘制宽度开始实测。按下后滑出、取消或多指触碰不会误入桌面。
 

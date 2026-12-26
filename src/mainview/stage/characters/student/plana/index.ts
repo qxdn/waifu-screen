@@ -1,3 +1,4 @@
+import cover from "/images/startup/plana.png?url";
 import type { CharacterConfig } from "../../../types";
 import { studentModel } from "../shared";
 import { events } from "./events";
@@ -7,7 +8,7 @@ import { expressions } from "./expressions";
 export const plana: CharacterConfig<"halo"> = {
   id: "plana",
   name: "普拉娜",
-  cover: "/images/startup/plana.png",
+  cover,
   model: {
     ...studentModel,
     base: "/models/plana/NP0035_spr",

@@ -1,3 +1,4 @@
+import cover from "/images/startup/arona.png?url";
 import type { CharacterConfig } from "../../../types";
 import { studentModel } from "../shared";
 import { events } from "./events";
@@ -7,7 +8,7 @@ import { expressions } from "./expressions";
 export const arona: CharacterConfig<"halo"> = {
   id: "arona",
   name: "阿罗娜",
-  cover: "/images/startup/arona.png",
+  cover,
   model: {
     ...studentModel,
     base: "/models/arona/arona_spr",

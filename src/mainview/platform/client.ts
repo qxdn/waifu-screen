@@ -1,5 +1,11 @@
 import { Electroview } from "electrobun/view";
 import { systemSample, type SystemSample } from "../../widgets/system/source";
+import type { SpectrumFrame } from "../../widgets/spectrum/source";
+import {
+  usageResult,
+  type UsageResult,
+  type Agent,
+} from "../../widgets/token-usage/source";
 import {
   windowResponse,
   type DesktopRPC,
@@ -44,6 +50,40 @@ export function onSystemSample(listen: (sample: SystemSample) => void) {
   return () => {
     if (systemListeners.delete(listen) && !systemListeners.size)
       rpc.send.watchSystem(false);
+  };
+}
+
+/** 桌面上只有一张用量卡片。布局、来源和周期切换共用这份日报。 */
+export function onTokenUsage(
+  agents: Agent[],
+  listen: (report: UsageResult | null) => void,
+) {
+  // 命令本身最多执行 30 秒。主进程未回消息时也让卡片提供重试入口。
+  const timeout = window.setTimeout(() => listen(null), 35_000);
+  function receive(payload: unknown) {
+    window.clearTimeout(timeout);
+    listen(usageResult.safeParse(payload).data ?? null);
+  }
+  rpc.addMessageListener("tokenUsage", receive);
+  // 桌面按本地自然日显示，主进程的默认时区可能为 UTC。
+  rpc.send.watchTokenUsage({
+    agents,
+    zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
+  return () => {
+    window.clearTimeout(timeout);
+    rpc.removeMessageListener("tokenUsage", receive);
+    rpc.send.watchTokenUsage(null);
+  };
+}
+
+/** 频谱卡片挂载时开始采集，卸载时停止。 */
+export function onSpectrumFrame(listen: (frame: SpectrumFrame) => void) {
+  rpc.addMessageListener("spectrumFrame", listen);
+  rpc.send.watchSpectrum(true);
+  return () => {
+    rpc.removeMessageListener("spectrumFrame", listen);
+    rpc.send.watchSpectrum(false);
   };
 }
 

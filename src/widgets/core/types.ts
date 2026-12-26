@@ -31,6 +31,8 @@ export type WidgetDefinition<F extends SettingsFields, T> = WidgetMeta &
       }
     | {
         schema: z.ZodType<T>;
+        /** 仅在该组件没有保存过设置时传给 schema。 */
+        initialSettings?: Partial<T>;
         settings?: ComponentType<WidgetSettingsProps<T>>;
         Component: ComponentType<WidgetProps<T>>;
       }

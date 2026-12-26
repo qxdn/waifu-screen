@@ -33,8 +33,12 @@ function createWidget<const F extends SettingsFields, T>(
   definition: WidgetDefinition<F, T>,
 ) {
   if ("schema" in definition) {
-    const { settings, schema, Component, ...meta } = definition;
-    return { ...meta, ...bind<T>(schema, Component, settings) };
+    const { settings, schema, Component, initialSettings, ...meta } =
+      definition;
+    return {
+      ...meta,
+      ...bind<T>(schema, Component, settings, initialSettings),
+    };
   }
   const { settings, Component, ...meta } = definition;
   const validator = settingsSchema(settings) as unknown as z.ZodType<
@@ -52,8 +56,9 @@ function bind<T>(
   validator: z.ZodType<T>,
   Component: ComponentType<WidgetProps<T>>,
   Settings?: ComponentType<WidgetSettingsProps<T>>,
+  initialSettings: Partial<T> = {},
 ) {
-  function parseSettings(value: unknown = {}) {
+  function parseSettings(value: unknown = initialSettings) {
     return validator.parse(value);
   }
   function Editor({

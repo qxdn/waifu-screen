@@ -1,18 +1,13 @@
 import { useState } from "react";
 import { LoadStatus } from "@/components/LoadStatus";
 import { ShittimLogo } from "@/components/ShittimLogo";
-import { useTheme } from "@/stores/useTheme";
+import { useStage } from "@/stage/StageProvider";
 import { FingerEffect } from "./FingerEffect";
 import { FingerprintButton } from "./FingerprintButton";
 import "./startup.css";
 
-const portraits = {
-  plana: "/images/startup/plana.png",
-  arona: "/images/startup/arona.png",
-};
-
 export function Startup({ onEnter }: { onEnter: () => void }) {
-  const { theme } = useTheme();
+  const { character } = useStage().current;
   const [booted, setBooted] = useState(false);
   const [image, setImage] = useState<"loading" | "ready" | "failed">("loading");
   const [unlocking, setUnlocking] = useState(false);
@@ -24,26 +19,25 @@ export function Startup({ onEnter }: { onEnter: () => void }) {
       onContextMenu={(event) => event.preventDefault()}
     >
       {image === "failed" ? (
-        <div className="grid aspect-[2/1] w-[min(92vw,140dvh,32rem)] overflow-hidden rounded-2xl border-2 border-white shadow-sm [container-type:size]">
-          <LoadStatus
-            state="error"
-            message="指尖画面加载失败"
-            onRetry={() => setImage("loading")}
-          />
+        <div className="startup-error grid aspect-[2/1] w-[min(92vw,140dvh,32rem)] overflow-hidden rounded-2xl border-2 border-white shadow-sm [container-type:size]">
+          <LoadStatus state="error" message="缺少必要文件，无法启动" />
         </div>
       ) : (
         <div
           className="finger-frame"
-          data-character={theme}
+          data-character={character.id}
           data-ready={waiting}
         >
           <img
             className="pointer-events-none absolute size-full"
-            src={portraits[theme]}
+            src={character.cover}
             draggable={false}
             alt=""
             onLoad={() => setImage("ready")}
-            onError={() => setImage("failed")}
+            onError={() => {
+              console.error("[Startup] 启动图加载失败", character.cover);
+              setImage("failed");
+            }}
           />
           {waiting && !unlocking && (
             <FingerprintButton onConfirm={() => setUnlocking(true)} />

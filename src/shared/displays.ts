@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { createResponseSchema } from "./types/response.ts";
 import type { SystemSample } from "../widgets/system/source.ts";
+import type { SpectrumFrame } from "../widgets/spectrum/source.ts";
+import type { UsageQuery, UsageResult } from "../widgets/token-usage/source.ts";
 
 export const windowConfig = z.strictObject({
   displayId: z.number().int().nullable(),
@@ -24,10 +26,19 @@ export type DesktopRPC = {
         response: z.infer<typeof windowResponse>;
       };
     };
-    messages: { watchSystem: boolean };
+    messages: {
+      watchSystem: boolean;
+      watchTokenUsage: UsageQuery | null;
+      watchSpectrum: boolean;
+    };
   };
   webview: {
     requests: Record<never, never>;
-    messages: { displayChanged: number; systemSample: SystemSample };
+    messages: {
+      displayChanged: number;
+      systemSample: SystemSample;
+      spectrumFrame: SpectrumFrame;
+      tokenUsage: UsageResult;
+    };
   };
 };

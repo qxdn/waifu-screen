@@ -1,24 +1,24 @@
 // @hutch cli=0.24.3
 export default {
+  packageManager: "bun",
   electrobun: { version: "2.0.1" },
   scripts: {
     install: ["hutch", "install", "--frozen-lockfile"],
     start:
-      "hutch electrobun prepare && hutch pm exec -- vite build && hutch electrobun dev",
-    dev: "hutch electrobun prepare && hutch pm exec -- vite build && hutch electrobun dev --watch",
+      "hutch electrobun prepare && hutch pm run vite build && hutch electrobun dev",
+    dev: "hutch electrobun prepare && hutch pm run vite build && hutch electrobun dev --watch",
     "dev:hmr": [
       "hutch",
       "pm",
-      "exec",
-      "--",
+      "run",
       "concurrently",
       "hutch run hmr",
       "hutch run start",
     ],
-    hmr: "hutch electrobun prepare && hutch pm exec -- vite --port 5173",
+    hmr: "hutch electrobun prepare && hutch pm run vite --port 5173",
     build:
-      "hutch electrobun prepare && hutch pm exec -- vite build && hutch electrobun build --env=stable",
+      "hutch electrobun prepare && hutch pm run vite build && hutch electrobun build --env=stable",
     "build:canary":
-      "hutch electrobun prepare && hutch pm exec -- vite build && hutch electrobun build --env=canary",
+      "hutch electrobun prepare && hutch pm run vite build && hutch electrobun build --env=canary",
   },
 };

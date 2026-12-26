@@ -1,7 +1,10 @@
-import { BrowserView, BrowserWindow, Screen } from "electrobun/main";
+import { BrowserView, BrowserWindow, PATHS, Screen } from "electrobun/main";
 import type { DesktopRPC, WindowConfig } from "../shared/displays";
 import { fullscreenHandler } from "./fullscreenHandler";
 import { startSystemMonitor } from "../widgets/system/backend";
+import { createSpectrum } from "../widgets/spectrum/backend";
+import { startTokenUsage } from "../widgets/token-usage/backend";
+import { usageQuery, type UsageQuery } from "../widgets/token-usage/source";
 import { resolveWindow, windowFrame, displayAtCenter } from "./utils/display";
 
 /** 等 WebView 送来屏幕和全屏偏好后，再在目标屏幕显示窗口。 */
@@ -56,10 +59,31 @@ export function createDisplayWindow(url: string) {
     }
   }
 
+  let stopUsage: (() => void) | undefined;
+  function watchTokenUsage(request: UsageQuery | null) {
+    stopUsage?.();
+    stopUsage = undefined;
+    const query = usageQuery.safeParse(request).data;
+    if (!query?.agents.length) return;
+    stopUsage = startTokenUsage(PATHS.RESOURCES_FOLDER, query, (report) =>
+      rpc.send.tokenUsage(report),
+    );
+  }
+
+  const spectrum = createSpectrum(PATHS.VIEWS_FOLDER, (frame) =>
+    rpc.send.spectrumFrame(frame),
+  );
+
+  function stopWidgets() {
+    spectrum.watch(false);
+    watchSystem(false);
+    watchTokenUsage(null);
+  }
+
   const rpc = BrowserView.defineRPC<DesktopRPC>({
     handlers: {
       requests: fullscreenHandler(restoreWindow, setFullScreen),
-      messages: { watchSystem },
+      messages: { watchSystem, watchTokenUsage, watchSpectrum: spectrum.watch },
     },
   });
   const win = new BrowserWindow({
@@ -76,6 +100,7 @@ export function createDisplayWindow(url: string) {
     clearTimeout(fallback);
     ready = true;
     win.show();
+    setTimeout(spectrum.warmup, 0);
   }
 
   win.on("move", () => {
@@ -86,10 +111,11 @@ export function createDisplayWindow(url: string) {
     displayId = next;
     rpc.send.displayChanged(displayId);
   });
-  win.webview.on("did-navigate", () => watchSystem(false));
+  win.webview.on("did-navigate", stopWidgets);
   win.on("close", () => {
     clearTimeout(fallback);
-    watchSystem(false);
+    spectrum.dispose();
+    stopWidgets();
   });
   return win;
 }

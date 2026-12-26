@@ -1,0 +1,187 @@
+@layer components {
+  .usage {
+    display: grid;
+    grid-template-rows: 24% minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 3em 4.8em 0;
+    color: var(--foreground);
+    font-size: min(1cqw, 2.1cqh);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--accent) 34%, transparent),
+      transparent 65%
+    );
+  }
+  .usage[data-layout="trend"] {
+    grid-template-rows: 30% minmax(0, 1fr);
+    padding-top: 2.4em;
+  }
+  .usage-head,
+  .usage-parts {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2em;
+  }
+  .usage button {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .usage[data-layout="trend"] .usage-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24.3em auto;
+    margin-inline: -0.55em;
+  }
+  .usage-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2em 0.8em;
+    min-width: 0;
+  }
+  .usage-title {
+    font-size: 4.55em;
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .usage-caption:has(.usage-cost, .usage-stale) .usage-title {
+    font-size: 3.75em;
+  }
+  .usage-cost {
+    top: -0.76em;
+    white-space: nowrap;
+    padding: 0.27em 0.38em;
+    border-radius: 0.48em;
+    color: var(--primary);
+    background: var(--accent);
+    font-size: 2.45em;
+    line-height: 1.16;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+  }
+  .usage-page {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 1.8em;
+  }
+  .usage-page[data-paged="true"] {
+    padding-bottom: 12.5cqh;
+  }
+  .usage-period {
+    display: flex;
+    flex: none;
+    padding: 0.65em;
+    border-radius: 2.6em;
+    background: var(--muted);
+  }
+  .usage-period button {
+    min-width: 3.48em;
+    padding: 0.55em 0.2em;
+    font-size: 3.14em;
+    border-radius: 0.62em;
+    color: var(--muted-foreground);
+  }
+  .usage-period button[aria-pressed="true"] {
+    color: var(--primary);
+    background: var(--card);
+    box-shadow: 0 1px 4px #26345424;
+  }
+  .usage small {
+    color: var(--muted-foreground);
+    font-size: 2.85em;
+    white-space: nowrap;
+  }
+  .usage-overview {
+    display: grid;
+    gap: 1.5em;
+  }
+  .usage-item {
+    display: flex;
+    align-items: center;
+    gap: 0.39em;
+    color: var(--muted-foreground);
+    font-size: 3.08em;
+    white-space: nowrap;
+  }
+  .usage-item i {
+    width: 0.65em;
+    height: 0.65em;
+    border-radius: 0.2em;
+  }
+  .usage-item b {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--foreground);
+    font-size: 1.22em;
+    letter-spacing: -0.025em;
+  }
+  .usage-list {
+    display: grid;
+    gap: 3em;
+    min-width: 40em;
+  }
+  .usage-list b {
+    font-size: 1.12em;
+    letter-spacing: normal;
+  }
+  .usage-plot {
+    min-height: 0;
+    padding-top: 2em;
+    /* 只展示趋势，触摸和拖动交给外层分页。 */
+    pointer-events: none;
+  }
+  .usage-parts {
+    padding: 0.6em 3em 0;
+    justify-content: space-around;
+  }
+  .usage-ring,
+  .usage-ring .usage-total {
+    display: grid;
+    place-items: center;
+    width: 29.5em;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    text-align: center;
+  }
+  .usage-ring .usage-total {
+    background: var(--card);
+    width: 81%;
+    align-content: center;
+    gap: 0.8em;
+  }
+  .usage-ring b {
+    font-size: 6em;
+    letter-spacing: -0.035em;
+  }
+  .usage-total span {
+    color: var(--muted-foreground);
+    font-size: 3em;
+  }
+  .usage-list .usage-item {
+    font-size: 3.8em;
+  }
+  .usage-stale {
+    display: grid;
+    place-items: center;
+    width: 2.4em;
+    height: 2.4em;
+    flex-shrink: 0;
+    font-size: 3.1em;
+    color: var(--destructive);
+  }
+  .usage-stale svg {
+    width: 1.3em;
+    height: 1.3em;
+  }
+  .usage-empty {
+    grid-row: 1/-1;
+    place-self: center;
+    font-size: 3.7em;
+  }
+}

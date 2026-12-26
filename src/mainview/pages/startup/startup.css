@@ -3,6 +3,12 @@
     url("../../styles/shittim-pattern.svg") center / auto max(100dvh, 32rem),
     linear-gradient(var(--boot-start), var(--boot-end));
 }
+/* 让「缺少必要文件，」完整放在第一行。 */
+.startup-error [role="alert"] {
+  font-size: 6cqw;
+  text-wrap: wrap;
+  overflow: visible;
+}
 /* 原稿的 16:9 画布居中铺满，图、指尖和转场共用一个坐标系。 */
 .finger-frame {
   --narrow-offset: -16dvh;

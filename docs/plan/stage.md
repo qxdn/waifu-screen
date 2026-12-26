@@ -159,7 +159,7 @@ src/mainview/
 
 [角色注册表](../../src/mainview/stage/characters/index.ts)和[场景注册表](../../src/mainview/stage/scenes/index.ts)定义设置项和显示顺序。普拉娜和阿罗娜共用 [student/shared.ts](../../src/mainview/stage/characters/student/shared.ts) 中的 `studentModel` 和 `createStudentEvents`。每个角色在自己的 `index.ts` 配置资源、构图和专属部位，在 `events.ts` 配置各部位的台词。加载成功后交互层调用一次 `events.onWelcome`。可参考[普拉娜的光环映射](../../src/mainview/stage/characters/student/plana/index.ts)和[点击反馈](../../src/mainview/stage/characters/student/plana/events.ts)。
 
-[StageProvider](../../src/mainview/stage/StageProvider.tsx) 仅保存 `StageConfig` 中的 `sceneId` 和 `characterId`。启动和切换时由[配置模块](../../src/mainview/stage/config.ts)解析为 `StageSelection`。舞台和设置面板通过 `useStage()` 读取同一份 `current`。UI 主题独立保存和切换。
+[StageProvider](../../src/mainview/stage/StageProvider.tsx) 仅保存 `StageConfig` 中的 `sceneId` 和 `characterId`。启动和切换时由[配置模块](../../src/mainview/stage/config.ts)解析为 `StageSelection`。启动页、舞台和设置面板通过 `useStage()` 读取同一份 `current`。界面主题独立保存和切换。
 
 - 日夜由场景 ID 区分。场景或角色缺失、组合失效时恢复默认组合。
 - 重复选择当前组合或选择无效组合时保留当前舞台，不重启渲染。
@@ -170,9 +170,12 @@ src/mainview/
 把兼容当前运行库的 `.skel`、`.atlas` 和贴图放在 `src/mainview/public/models/` 下。先用初始姿势确认取景，再根据模型实际提供的能力增加配置。
 
 ```ts
+import cover from "/images/startup/guest.png?url";
+
 const guest: CharacterConfig = {
   id: "guest",
   name: "访客",
+  cover,
   model: {
     type: "spine",
     base: "/models/guest/guest",
@@ -181,7 +184,7 @@ const guest: CharacterConfig = {
 }
 ```
 
-把角色加入 `characters`，并在 `scenes` 中注册允许它的场景。日夜教室仍只接纳普拉娜和阿罗娜。上面的访客仅作配置示例。
+角色的 `cover` 用于启动页和设置预览。在 [startup.css](../../src/mainview/pages/startup/startup.css) 中按角色 ID 设置对应的指尖坐标和裁切。把角色加入 `characters`，并在 `scenes` 中注册允许它的场景。日夜教室仍只接纳普拉娜和阿罗娜。上面的访客仅作配置示例。
 
 | 可选字段 | 用法 |
 | --- | --- |

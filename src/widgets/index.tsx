@@ -3,5 +3,7 @@ import "./clock/widget";
 import "./weather/widget";
 import "./market/widget";
 import "./system/widget";
+import "./token-usage/widget";
+import "./spectrum/widget";
 
 export { widgets } from "./core/registry";
